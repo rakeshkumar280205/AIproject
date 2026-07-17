@@ -1,0 +1,111 @@
+"""ChromaDB-backed implementation of the vector store abstraction."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import Any
+
+import chromadb
+
+from app.domain.models.vector_store import VectorMatch, VectorRecord
+from app.infrastructure.config import Settings
+from app.infrastructure.vectorstores.vector_store import VectorStore
+
+
+class ChromaVectorStore(VectorStore):
+    """Persist and query embeddings, text, and metadata with ChromaDB."""
+
+    def __init__(self, client: chromadb.PersistentClient, collection_name: str = "documents") -> None:
+        self._client = client
+        self._collection = client.get_or_create_collection(name=collection_name)
+
+    def add(self, records: Sequence[VectorRecord]) -> Sequence[str]:
+        ids = [record.id for record in records]
+        embeddings = [record.embedding for record in records]
+        documents = [record.text for record in records]
+        metadatas = [self._normalize_metadata(record.metadata) for record in records]
+        self._collection.add(ids=ids, embeddings=embeddings, documents=documents, metadatas=metadatas)
+        return ids
+
+    def search(
+        self,
+        query_embedding: Sequence[float],
+        top_k: int,
+        metadata_filter: dict[str, str] | None = None,
+    ) -> Sequence[VectorMatch]:
+        query_kwargs: dict[str, object] = {
+            "query_embeddings": [list(query_embedding)],
+            "n_results": top_k,
+            "include": ["distances", "documents", "metadatas"],
+        }
+        if metadata_filter:
+            query_kwargs["where"] = self._normalize_metadata(metadata_filter)
+
+        result = self._collection.query(**query_kwargs)
+        ids = result.get("ids", [[]])[0]
+        distances = result.get("distances", [[]])[0]
+        documents = result.get("documents", [[]])[0]
+        metadatas = result.get("metadatas", [[]])[0]
+
+        matches: list[VectorMatch] = []
+        for index, record_id in enumerate(ids):
+            distance = float(distances[index]) if index < len(distances) and distances[index] is not None else 0.0
+            score = self._distance_to_score(distance)
+            text = str(documents[index]) if index < len(documents) and documents[index] is not None else ""
+            metadata = self._stringify_metadata(metadatas[index] if index < len(metadatas) else None)
+            matches.append(VectorMatch(id=str(record_id), score=score, text=text, metadata=metadata))
+        return tuple(matches)
+
+    def update(self, records: Sequence[VectorRecord]) -> None:
+        ids = [record.id for record in records]
+        embeddings = [record.embedding for record in records]
+        documents = [record.text for record in records]
+        metadatas = [self._normalize_metadata(record.metadata) for record in records]
+        self._collection.update(ids=ids, embeddings=embeddings, documents=documents, metadatas=metadatas)
+
+    def delete(
+        self,
+        ids: Sequence[str] | None = None,
+        metadata_filter: dict[str, str] | None = None,
+    ) -> int:
+        delete_kwargs: dict[str, object] = {}
+        if ids:
+            delete_kwargs["ids"] = list(ids)
+        if metadata_filter:
+            delete_kwargs["where"] = self._normalize_metadata(metadata_filter)
+
+        if not delete_kwargs:
+            return 0
+
+        existing = self._collection.get(**delete_kwargs)
+        deleted_count = len(existing.get("ids", [])) if isinstance(existing, dict) else 0
+        self._collection.delete(**delete_kwargs)
+        return deleted_count
+
+    @staticmethod
+    def create(settings: Settings) -> "ChromaVectorStore":
+        """Create a Chroma-backed store from application settings."""
+
+        settings.chroma_persist_directory.mkdir(parents=True, exist_ok=True)
+        client = chromadb.PersistentClient(path=str(settings.chroma_persist_directory))
+        return ChromaVectorStore(client=client)
+
+    @staticmethod
+    def _normalize_metadata(metadata: dict[str, str]) -> dict[str, Any]:
+        return {key: value for key, value in metadata.items() if value is not None}
+
+    @staticmethod
+    def _stringify_metadata(metadata: dict[str, Any] | None) -> dict[str, str]:
+        if not metadata:
+            return {}
+        return {str(key): str(value) for key, value in metadata.items() if value is not None}
+
+    @staticmethod
+    def _distance_to_score(distance: float) -> float:
+        return max(0.0, 1.0 - distance)
+
+
+def create_chroma_vector_store(settings: Settings) -> ChromaVectorStore:
+    """Factory used by dependency injection."""
+
+    return ChromaVectorStore.create(settings)

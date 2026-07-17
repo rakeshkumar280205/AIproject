@@ -1,0 +1,46 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.env.local
+.env.*.local
+.venv/
+venv/
+ENV/
+env/
+
+# Databases & Vector databases
+backend.db
+chroma_db/*
+!chroma_db/.gitkeep
+
+# Logs and transient files
+logs/*
+!logs/.gitkeep
+*.log
+
+# Node.js (Frontend dependencies & build artifacts)
+node_modules/
+dist/
+build/
+.next/
+out/
+.npm
+.eslintcache
+.tsbuildinfo
+
+# IDEs & Editor configurations
+.vscode/
+.idea/
+*.suo
+*.ntvsca*
+*.njsproj
+*.sln
+*.sw?
+
+# OS files
+.DS_Store
+Thumbs.db
