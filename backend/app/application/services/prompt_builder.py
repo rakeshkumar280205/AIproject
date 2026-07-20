@@ -56,6 +56,7 @@ class Qwen3PromptBuilder(PromptBuilderProtocol):
     def _build_system_prompt() -> str:
         return (
             "You are a precise enterprise assistant running on Qwen3. "
+            "Provide a direct, concise response immediately. Do not generate internal thinking, reasoning steps, or chain-of-thought tokens. "
             "Use only the retrieved context provided by the user prompt. "
             "Do not use outside knowledge, assumptions, or speculation. "
             "Cite every factual claim with the matching source number in square brackets, such as [1]. "
@@ -75,7 +76,7 @@ class Qwen3PromptBuilder(PromptBuilderProtocol):
             f"{metadata_filter_section}"
             "Response requirements:\n"
             f"- If the answer is not fully supported by the sources, respond exactly with: {NO_ANSWER_RESPONSE}\n"
-            "- Otherwise, answer concisely and include inline citations for every factual claim.\n"
+            "- Otherwise, answer concisely and directly without chain-of-thought, including inline citations for every factual claim.\n"
             "- Use only the source numbers shown above, for example [1] or [1][3].\n"
             "- Do not add any information that is not directly supported by the sources."
         )
@@ -84,12 +85,8 @@ class Qwen3PromptBuilder(PromptBuilderProtocol):
     def _format_source(index: int, source: RetrievalSource) -> str:
         metadata_lines = [
             f"source_number: [{index}]",
-            f"document_id: {source.document_id}",
             f"filename: {source.filename}",
             f"page_number: {source.page_number}",
-            f"chunk_index: {source.chunk_index}",
-            f"relevance_score: {source.relevance_score:.4f}",
-            f"chunk_id: {source.chunk_id}",
         ]
         if source.metadata:
             metadata_lines.extend(f"{key}: {value}" for key, value in sorted(source.metadata.items()))

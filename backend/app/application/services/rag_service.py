@@ -51,6 +51,22 @@ class Qwen3RAGService(RAGServiceProtocol):
         rag_logger = self._logger.bind(question=question)
         rag_logger.info("rag_started")
 
+        cleaned_question = question.strip().lower().rstrip("!?.")
+        greetings = {"hi", "hello", "hey", "greetings", "good morning", "good afternoon", "good evening", "hi there", "hello there", "who are you", "what can you do", "help"}
+
+        if cleaned_question in greetings:
+            response_time_seconds = round(perf_counter() - start_time, 4)
+            return RAGResponse(
+                question=question,
+                answer="Hello! I am your Enterprise Knowledge Assistant. I can help answer questions and search through your indexed PDF documentation with source citations. What would you like to know?",
+                sources=(),
+                confidence_score=1.0,
+                response_time_seconds=response_time_seconds,
+                created_at=datetime.now(tz=UTC),
+                metadata_filter={},
+                model=self.llm_service.model_name,
+            )
+
         try:
             retrieval = self.retrieval_service.retrieve(
                 question=question,

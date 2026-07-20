@@ -110,19 +110,26 @@ export function useChat() {
 
   useEffect(() => {
     let mounted = true
-    void checkHealth()
-      .then(() => {
-        if (mounted) {
-          setBackendOnline(true)
-        }
-      })
-      .catch(() => {
-        if (mounted) {
-          setBackendOnline(false)
-        }
-      })
+    const verifyHealth = () => {
+      checkHealth()
+        .then(() => {
+          if (mounted) {
+            setBackendOnline(true)
+          }
+        })
+        .catch(() => {
+          if (mounted) {
+            setBackendOnline(false)
+          }
+        })
+    }
+
+    verifyHealth()
+    const timer = window.setInterval(verifyHealth, 5000)
+
     return () => {
       mounted = false
+      window.clearInterval(timer)
     }
   }, [])
 

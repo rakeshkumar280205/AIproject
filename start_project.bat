@@ -20,7 +20,7 @@ set "FRONTEND_PACKAGE=%FRONTEND_DIR%\package.json"
 set "FRONTEND_NODE_MODULES=%FRONTEND_DIR%\node_modules"
 set "SWAGGER_URL=http://127.0.0.1:8000/docs"
 set "FRONTEND_URL=http://localhost:5173"
-set "OLLAMA_MODEL_QWEN=qwen3:8b"
+set "OLLAMA_MODEL_QWEN=qwen2.5:3b"
 set "OLLAMA_MODEL_EMBED=bge-m3:latest"
 
 rem Track startup state for the final summary.
@@ -282,7 +282,7 @@ rem Step 8: Start the backend in a new Command Prompt window.
 rem ------------------------------------------------------------
 echo [INFO] Starting FastAPI backend in a new Command Prompt window...
 pushd "%BACKEND_DIR%"
-start "Backend" cmd /k "call .venv\Scripts\activate.bat && set PYTHONPATH=.&& python -m uvicorn app.main:app --reload"
+start "Backend" cmd /k "call .venv\Scripts\activate.bat && set PYTHONPATH=.&& python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload"
 popd
 set "BACKEND_STARTED=Yes"
 

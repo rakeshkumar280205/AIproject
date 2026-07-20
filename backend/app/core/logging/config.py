@@ -16,6 +16,10 @@ class InterceptHandler(logging.Handler):
     """Route standard library logging into Loguru."""
 
     def emit(self, record: logging.LogRecord) -> None:
+        message = record.getMessage()
+        if "Failed to send telemetry event" in message or "chromadb.telemetry" in record.name:
+            return
+
         try:
             level: Any = logger.level(record.levelname).name
         except ValueError:
@@ -27,7 +31,7 @@ class InterceptHandler(logging.Handler):
             frame = frame.f_back
             depth += 1
 
-        logger.opt(depth=depth, exception=record.exc_info).log(level, record.getMessage())
+        logger.opt(depth=depth, exception=record.exc_info).log(level, message)
 
 
 def _console_format(record: dict[str, Any]) -> str:

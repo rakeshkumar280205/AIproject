@@ -15,6 +15,10 @@ def create_ollama_llm(settings: Settings) -> Ollama:
         model=settings.ollama_llm_model,
         base_url=settings.ollama_base_url,
         request_timeout=600.0,
+        temperature=0.1,
+        additional_kwargs={
+            "num_predict": 350,
+        },
     )
 
 
@@ -24,4 +28,5 @@ def create_ollama_embedding_model(settings: Settings) -> OllamaEmbedding:
     return OllamaEmbedding(
         model_name=settings.ollama_embedding_model,
         base_url=settings.ollama_base_url,
+        request_timeout=600.0,
     )

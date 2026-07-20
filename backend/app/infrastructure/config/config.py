@@ -22,18 +22,17 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,
-        validate_default=True,
     )
 
     dataset_directory: Path = Path("dataset")
     chroma_persist_directory: Path = Path("chroma_db")
     sqlite_database_path: Path = Path("backend.db")
     ollama_base_url: str = "http://127.0.0.1:11434"
-    ollama_llm_model: str = "qwen3"
+    ollama_llm_model: str = "qwen2.5:3b"
     ollama_embedding_model: str = "bge-m3"
     chunk_size: int = Field(default=1024, ge=1, le=8192)
     chunk_overlap: int = Field(default=128, ge=0, le=8191)
-    top_k_retrieval: int = Field(default=5, ge=1, le=100)
+    top_k_retrieval: int = Field(default=3, ge=1, le=100)
     log_level: str = "INFO"
     api_host: str = "127.0.0.1"
     api_port: int = Field(default=8000, ge=1, le=65535)
@@ -42,7 +41,9 @@ class Settings(BaseSettings):
     app_env: str = "development"
     api_prefix: str = "/api/v1"
     debug: bool = False
-    allowed_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
+    allowed_origins: list[str] = Field(
+        default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000", "http://127.0.0.1:3000"]
+    )
     log_directory: Path = Path("logs")
 
     @field_validator(

@@ -17,7 +17,7 @@ class ChromaVectorStore(VectorStore):
 
     def __init__(self, client: chromadb.PersistentClient, collection_name: str = "documents") -> None:
         self._client = client
-        self._collection = client.get_or_create_collection(name=collection_name)
+        self._collection = client.get_or_create_collection(name=collection_name, metadata={"hnsw:space": "cosine"})
 
     def add(self, records: Sequence[VectorRecord]) -> Sequence[str]:
         ids = [record.id for record in records]
@@ -87,7 +87,8 @@ class ChromaVectorStore(VectorStore):
         """Create a Chroma-backed store from application settings."""
 
         settings.chroma_persist_directory.mkdir(parents=True, exist_ok=True)
-        client = chromadb.PersistentClient(path=str(settings.chroma_persist_directory))
+        chroma_settings = chromadb.config.Settings(anonymized_telemetry=False)
+        client = chromadb.PersistentClient(path=str(settings.chroma_persist_directory), settings=chroma_settings)
         return ChromaVectorStore(client=client)
 
     @staticmethod
@@ -102,7 +103,12 @@ class ChromaVectorStore(VectorStore):
 
     @staticmethod
     def _distance_to_score(distance: float) -> float:
-        return max(0.0, 1.0 - distance)
+        dist = float(distance)
+        if dist <= 2.0:
+            similarity = 1.0 - dist
+        else:
+            similarity = 1.0 / (1.0 + dist)
+        return max(0.0, min(1.0, round(similarity, 4)))
 
 
 def create_chroma_vector_store(settings: Settings) -> ChromaVectorStore:

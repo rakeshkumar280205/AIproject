@@ -1,0 +1,1114 @@
+[
+  {
+    "chunk_id": "28d7b833-9ff7-4e94-85b6-008ba66decfb",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "1",
+    "chunk_index": "0",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n1 \n \nInstallation of Symantec Endpoint Protection 12.1 RU1             Rev.3 \u2013 23/August/12 \n \nIntroduction \n \nThe assumption is that you are going to install this package on a series of maxSTATIONs, with one of \nthem designated as the Endpoint Protection Manager, and the rest of the stations as its clients.  In a \nmaxDNA system, there can be multiple endpoint protection managers, with each manager responsible for \ndifferent clients.  For instance, if there are multiple generating Units, there may be a manager per Unit, \nwith all of the maxSTATIONs supporting a Unit assigned to that manager.  Each manager would have its \nown Groups and separate password. \n \nThe Manager and the Clients can be maxSTATION Version 4.x on Windows XP, or maxSTATION 6.x \non Windows 7.  This Symantec product does not work with Windows 2000, so it cannot be used with \nmaxSTATION Version 3.x. \n \nIn maxSTATIONs, this package has been tested with Windows XP Service Packs 2 and 3, and Windows \n7 x64 Service Pack 1. \n \nNOTE: for the remainder of this document, Symantec Endpoint Protection will be referred to as \u201cSEP\u201d; \nSymantec Endpoint Protection Manager will be referred to as \u201cSEPM\u201d; the manager computer will be \nreferred to as the \u201cManager\u201d; and a client computer will be referred to as a \u201cClient\u201d. \n \nContents \nPrerequisites ........................................................................................................................... 2 \nObtaining a Symantec License File ........................................................................................ 4 \nMaintaining your Symantec Licenses .................................................................................... 7 \nConsideration for the assignment of the Manager ............................................................... 7 \nPart I:  Activities Prior to beginning Installation ................................................................. 8 \nPart II:  Enabling Administrator Account on Windows 7 stations ....................................... 9 \nPart III:  Enabling Network Discovery on Windows 7 stations ............................................ 9 \nPart IV:  Installing the SEP Manager on one maxSTATION ................................................. 9 \nPart V: Preparation of the SEP Manager ............................................................................ 14 \nPart VI: Client Installation ................................................................................................... 22 \nPart VII:  Enabling the Symantec Shield ............................................................................. 28 \nPart VIII:  Enabling Viewing of the Definitions Date .......................................................... 29 \nPart IX:  Updating the Virus Definition files ........................................................................ 31 \nAppendix A \u2013 Allowing Network Access Sharing ................................................................ 34 \nAppendix B \u2013 Re-enabling Windows Features .................................................................... 35 \nAppendix C \u2013 Removal of Previously-installed Symantec Security Software ..................... 36 \nAppendix D \u2013 Documenting Important Information .......................................................... 37 \nAppendix E \u2013 SEP AntiVirus Definition Updates Performed ............................................... 38"
+  },
+  {
+    "chunk_id": "95236130-04d7-4355-89cc-2cdd8c56282e",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "2",
+    "chunk_index": "1",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n2 \n \n \n \nPrerequisites \n \nIn order for this package to be used, the following items must be dealt with before installation can begin. \n \n1. The Manager must have 4GB of RAM, minimum, must have at least a 2.5GHz processor, and \nmust have a DVD drive. While modern computers often meet those needs, if you are trying to \ninstall the SEP Manager package on an older computer, it must meet those requirements.  The \ndrive doesn\u201ft have to write DVDs, but the installation media is a DVD. \n \n2. The Clients need at least 512MB of RAM, minimum.  The package has been tested on \nmaxSTATION clients whose CPU is as slow as 1.7GHz, but the faster the CPU is, the better. The \nClients do not need a DVD drive, since they are installed from the Manager. \n \n3. The Manager must have Internet Explorer version 8 installed.  The clients do not have this \nrequirement. The Metso-supplied Symantec Endpoint Protection DVD has a copy of the Internet \nExplorer 8 installation program.  This is necessary only if the Manager computer runs on \nWindows XP. If the Manager runs on Windows 7, IE8 is already included. On Windows XP, you \nmust have Service Pack 3 installed in the Manager in order to install Internet Explorer 8. \n \n4.  The Manager computer name must not contain underscores.  While Microsoft\u201fs networking \nsoftware permits underscores in a computer name, the published standard for TCP networking \n(RFC 952) states that only alphabetic, numeric, or the dash (hyphen) characters are permitted in a \n\u201ehost name\u201f.  This means that, before you can install this package, you will have to make sure that \nthe Manager\u201fs name does not have an underscore character.  The Client names can contain an \nunderscore. If the Manager is an existing maxSTATION in the control system, here are the \nnecessary steps to be followed: \n \n  \na) Modify wks.ini to change the name of the Manager; you can do this with Notepad, replacing \nany underscores with the dash character \n \nb) Copy the replacement wks.ini to every maxSTATION \n \nc) Log on as Administrator at the Manager maxSTATION to edit its name \n \nd) Correct any customized maxSTATION name references, used by the Software Backplane, for \nthe Manager.  Examples include: \n \ni. StartupConfig: Other station name for maxSTORIAN backup \nii. StartupConfig: Other station name for Event Sync \niii. MCS Registry entries containing the name of a maxSTATION: \n1. Annunciator Silence Station 1, 2, and 3 \n2. Default Logger \n3. Name of Engineer Station \n4. Station Name of Report Server \niv. maxSCRIPTs with a station name (example: LOGO.mn specifies display \nbehavior based on station name) \nv. maxFileSync: maxSTATION name in FileSync.ini \nvi. Mergealm.ini and EvtColl.ini that may contain a Manager maxSTATION name"
+  },
+  {
+    "chunk_id": "dbc42181-53f1-4220-9b11-ebe93a1f98c6",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "3",
+    "chunk_index": "2",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n3 \n \n5. After each maxSTATION is rebooted, it will use the new name, the new wks.ini file, and any \nchanges made in StartupConfig.   \n \nNOTE that performing a Security Download to DPU4Fs is not necessary, since the DPU4Fs use \nthe IP address, not the name, of maxSTATIONs in the security list. \n \n6. The last step is to edit any graphic displays that include the name of the Manager maxSTATION \nin them. Examples include the Network Status display; the Remote SBP display; an Alarm \nSummary pointing to the Manager maxSTATION."
+  },
+  {
+    "chunk_id": "feea0782-63f1-4a1a-9482-0bf6e051d02e",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "4",
+    "chunk_index": "3",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n4 \n \n \nObtaining a Symantec License File \n \nSymantec permits product registry in two ways. The first way assumes that the Manager has Internet \naccess \u2013 but the Manager in this application does not, so that way cannot be used.   \n \nThe second way is to download a license file from Symantec, using the information provided in the \nSymantec License document that you were given. Here are the instructions for the use of that method. \n \nGo to https://licensing.symantec.com. \n \nYou will be redirected to the following page. \n \n \n \nClick on the button, \u201cGo to My Symantec.\u201d The page looks like this. \n \n \n \nYou have to have an account with them.  If you do not, then you can create one by following the \ninstructions below the \u201cSign in with your SymAccount\u201d box. \n \nAfter you have an account, the next page appears."
+  },
+  {
+    "chunk_id": "17760021-5e1c-4cca-bccf-2da5b8ebccc4",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "5",
+    "chunk_index": "4",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n5 \n \n \n \nIf you have already registered your license, then proceed to \u201cView All licenses\u201d.  If you have not, then \nclick on \u201cNew and Renewal Purchase\u201d.  \n \nYou will see the following page. \n \n \n \nEnter your Serial Number, and press SUBMIT.  The serial number that you need to enter is shown on \nyour Symantec license paperwork, in the left-most column. \n \nNow you can view all licenses.  The page looks like this:"
+  },
+  {
+    "chunk_id": "2a8085e5-9551-4c59-8dd0-a5f9e9986f60",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "6",
+    "chunk_index": "5",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n6 \n \n \n \nNotice that, on the sample page at the bottom, there is an entry for Symantec Endpoint Protection 12.1.  \nOn the right, click on \u201cView Details\u201d. \n \n \n \n \nFrom this page, you can click on \u201cDownload License Key File (xxxxx.slf).  Once you have downloaded \nthe file, store it on a USB thumb drive or a CD-R in order to apply it later in the Instructions (Part V, \nbelow)."
+  },
+  {
+    "chunk_id": "475588f7-7401-4a5e-8e8b-31a539f7f765",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "7",
+    "chunk_index": "6",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n7 \n \nMaintaining your Symantec Licenses \n \nIt is very important that you maintain your Symantec licenses for SEP 12. The licenses that you initially \npurchased or that were supplied by Metso have an expiration date (the expiration date is shown on your \nSymantec license paperwork).  After that date, you are given a grace period of 30 days; after that grace \nperiod, the Manager will no longer function properly.  In addition, if the Manager computer\u201fs hard drive \nfails, and you are forced into re-installing the Manager, it will not accept an expired license in order to \noperate; you have to have a current, active license. \n \nBe proactive \u2013 know when your licenses will expire, and start your purchase request for your license \nrenewal perhaps a month before the older license is expected to expire, so that you will be able to install \nthe renewal Symantec License File just before your previous license file expires. \n \n \nConsideration for the assignment of the Manager \n \nWhen the Manager is given an Antivirus Definition update, you should be aware of what is likely to \nhappen, if the Manager is a Windows XP computer.  During update processing in the Manager, before \ndissemination to the Clients, for up to two minutes, there may be intermittent disruption of the \nmaxTRANSPORT task in the Manager. Then the Clients will gradually obtain and install the definitions \nwithout any disruption. This period of disruption may lead to display striping at the Manager as well as \nloss of subscriptions both from the Manager station and from Client stations that want Software \nBackplane data from the Manager. \n \nBecause of the above scenario, you should plan to assign the Manager duties to a station that is not 24x7 \n\u201cmission-critical\u201d; for example, the secondary maxSTORIAN, or a second engineering station."
+  },
+  {
+    "chunk_id": "c2da35bf-9fe5-4219-9c78-d6e3edac7d54",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "8",
+    "chunk_index": "7",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n8 \n \n \nPart I:  Activities Prior to beginning Installation \n \nPerform the following steps at the Manager and each Client before beginning the install process. \n \n1. Before you begin the installation, you must disable \u201cautomatic logon\u201d after reboot.  The reason \nfor this: after an install is complete, it is expected that the station will be rebooted before the \ninstallation really is complete; it is also expected that after the station is rebooted, you will \nimmediately log in as Administrator in order to complete the installation.  If the station first logs \nin as another user, such as operator, the installation will not be completed correctly.  So:  if \nautomatic login has been applied to a maxSTATION, disable it, complete all of the installation \nsteps below, and then re-enable auto login again. \n \n2. Log on as Administrator; go to (Start | All Programs | MAX Administrative Tools | \nStartupConfig); uncheck the entry \u201eRun As Service\u201f next to \u201cCore SBP Functions\u201d at the top of \nthe window; perform a Save and Exit, and confirm that you want to save the change. This will \nprevent the maxDNA services from starting up during the installation.  \n \nNext, use Windows Explorer to navigate to c:\\MCS\\SBP\\ServicesStop.exe. Double-click on that \nprogram to run it, and confirm that you want to shut down the services. Click \u201cExit\u201d to complete \nthis.  NOTE that, if a station is a member of a backup pair of maxSTATIONs (maxSTORIAN, \nmaxLINKS), be sure that you shut down services on the inactive member of the pair first; then \nshut down those of the active member. \n \nAFTER all of the installation steps have been performed completely, log on as Administrator, run \nStartupConfig again, re-check the same entry (\u201eRun As Service\u201f next to \u201cCore SBP Functions\u201d), \nsave and exit, then reboot again to re-enable the maxDNA services. \n \n3. For all maxSTATIONs, it is assumed that you will install maxSTATION software prior to \nperforming these steps.  If you have not yet installed maxSTATION, please see Appendix A, \n\u201cAllowing Network Access Sharing\u201d, before continuing. \n \n4. If any maxSTATIONs have previously had the Microsoft Windows Hardening steps performed \non them, then their Default Shares and Remote Registry have been disabled.  If that is the case, \nSEP cannot be installed until those features have been re-enabled.  See Appendix B, \u201cRe-enabling \nWindows Features\u201d, before continuing. \n \n5. If any maxSTATIONs have previously had Symantec security software installed on them (might \nbe Symantec AntiVirus Corporate Edition, or a previous SEP installation), then that software \nmust be removed prior to performing this installation.  See Appendix C, \u201cRemoval of Previously-\ninstalled Symantec Security Software\u201d, before continuing."
+  },
+  {
+    "chunk_id": "710bd03a-ed75-40e7-ae24-f3556faef48e",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "9",
+    "chunk_index": "8",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n9 \n \nPart II:  Enabling Administrator Account on Windows 7 stations \n \nBefore you begin, you will need to enable the \u201cAdministrator\u201d account on all Windows 7 maxSTATIONs \n(this is not an issue for Windows XP-based stations).  SEP cannot be installed unless the maxSTATION \nis logged in as user Administrator, but in Windows 7, that account is disabled by default for security \nreasons. \n  \nWhen you enable Administrator, give that user the same password that you gave to user maxDNAAdmin. \n \nThe Windows XP Start button has been replaced by the Windows 7 \u201cStart Orb\u201d in the left side of the \ntoolbar. When the instructions state to go to the Start Orb, they mean to go where the Start button used to \nbe. \n \nAs user maxDNAAdmin, Go to Start Orb | Control Panel.  You will see it set to \u201cView by: Category\u201d.  \nChange the view to \u201cSmall icons\u201d.  Now you can select Administrative Tools | Computer Management | \nLocal Users and groups | Users.  Change the Properties of the Administrator account to \u201cenabled.\u201d \nChange the password as mentioned above. Log off as user maxDNAAdmin. \n \nPart III:  Enabling Network Discovery on Windows 7 stations \n \nIf any maxSTATION is Windows 7, perform this Part; if it is Windows XP, go to Part IV. \n \nBy default, on all Windows 7 computers, Network Discovery is disabled.  SEP Manager needs that \ncapability when it creates a list of client stations during deployment. \n \n1. As user Administrator, open Windows Explorer.  On the left, you will see four selections: \nFavorites, Libraries, Computer, and Network. Click on Network. \n \n2. You will see the message, \u201cNetwork discovery and file sharing are turned off\u2026 Click to \nchange\u2026\u201d Click on that message. \n \n3. When you \u201cClick to change\u201d, you\u201fll see a popup menu, \u201cTurn on network discovery and file \nsharing\u201d. Click on that entry. \n \n4. Click on \u201cNo, make the network that I am connected to be a private network\u201d. \n \n5. Windows will search maxNET for other computers, and display them as it finds them. \n \nThis completes Part III.  Close out Windows Explorer. \n \nPart IV:  Installing the SEP Manager on one maxSTATION \n \nBefore you begin, see Appendix D, \u201cDocumenting Important Information.\u201d  Write down the information, \nand then use that information when called for in subsequent parts of this procedure. \n  \nAt the maxSTATION designated as the Manager: \n \n1. Log in as Administrator. \n \n2. Insert the SEP 12.1 RU1 DVD. \nIf the Manager is Windows 7, you will see the Autoplay window; click \u201cRun setup.exe\u201d to initiate the \nprogram.  On the screen, you\u201fll see the SEP window. The first window looks like this:"
+  },
+  {
+    "chunk_id": "5aa614ee-eb92-422c-b51c-6869c54d83fd",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "10",
+    "chunk_index": "9",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n10 \n \n \n \n \n \n3. Select \u201cInstall Symantec Endpoint Protection\u201d. \n \n \n \n4. Select \u201cInstall Symantec Endpoint Protection Manager\u201d."
+  },
+  {
+    "chunk_id": "d9d65984-a5f0-4131-88da-f0b64df30a0f",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "11",
+    "chunk_index": "10",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n11 \n \n \n \n \n5. Click \u201cNext>\u201d to begin installation. \n \n6. Click \u201cI accept the terms of the license agreement\u201d; then click \u201cNext>\u201d. \n \n7. Click \u201cNext>\u201d to accept the destination folder. \n \n8. Click \u201cInstall>\u201d to begin installation. The next window is labeled \u201cInstalling Symantec Endpoint \nProtection Manager\u201d.  It takes a while to install. \n \n9. The screen returns to the window above, with \u201cConfigure the management server\u201d in bold type. Click \n\u201cNext>\u201d."
+  },
+  {
+    "chunk_id": "1d97ddf7-9808-4458-a88d-dcdcded0388b",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "12",
+    "chunk_index": "11",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n12 \n \n \n10. Leave \u201cDefault configuration\u2026\u201d checked. Leave \u201cUse a recovery file\u201d unchecked.  Click \u201cNext>\u201d. \n \n \n \n11. You must provide a password (the one you created in Appendix D) and an email address, even if the \nemail address is fake (schmoe@schmoe.com). Click \u201cNext>\u201d. \n \n12. You\u201fll see a window with \u201cThe management server uses these settings\u2026\u201d Leave that blank. When \nyou are asked about sending a test email, click No. Click \u201cNext>\u201d. \n \n13. You will be asked about Data Collection. Uncheck \u201cYes\u201d, because this manager does not have \nInternet access. Click \u201cNext>\u201d. \n \n14. You will see a screen that looks like the following one."
+  },
+  {
+    "chunk_id": "8d196cb6-e55f-4e05-ad69-a4df552cd1a7",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "13",
+    "chunk_index": "12",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n13 \n \n \n \n15. You could print your screen if you have an attached printer, or capture the screen as a JPG file to \nremember it. Click \u201cNext>\u201d. This is not necessary, though. \n \n16. The next step includes the message, \u201cThe database is being created and initialized.\u201d This step will \ntake a long time (tens of minutes). \n \n \n \n17. The Management Server Configuration Wizard is completed.  Leave \u201cRun the Migration Wizard\u201d \nunchecked.  Uncheck \u201cLaunch the Symantec Endpoint Protection Manager\u201d; you are not ready to use \nit, yet, because you have to set up the Clients. Click \u201cFinish\u201d."
+  },
+  {
+    "chunk_id": "24a09e86-6d05-4f37-878c-4799f71dd42c",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "14",
+    "chunk_index": "13",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n14 \n \n18. This completes the installation of the Symantec Endpoint Protection Manager. Remove the DVD, and \nreboot the Manager station. \n \nPart V: Preparation of the SEP Manager \n \nAt the maxSTATION designated as the Manager: \n \n1. Log in as Administrator. \n \n2. Go to Start | All Programs | Symantec Endpoint Protection Manager | Symantec Endpoint \nProtection Manager. Log in to SEPM with the \u201cadmin\u201d user name and the password that you \ncreated and documented in Appendix D. \n \nYou will see the following: \n \n \n \n \n3. At first, you may get a warning, Windows Security Alert.  \nIf the Manager is Windows XP, check \u201cUnblock\u201d; the window will disappear. \nIf the Manager is Windows 7, check \u201cPrivate networks\u2026\u201d Uncheck \u201cPublic networks\u2026\u201d Then \nclick \u201cAllow access.\u201d The window will disappear. \n \n4. Under \u201cLicense Status\u201d, click on \u201cActivate your product.\u201d You cannot use the option, \u201cI have a \nserial number;\u201d you must use the slf file that you downloaded from Symantec."
+  },
+  {
+    "chunk_id": "cdbdf624-487e-465b-aa3f-1e1adb2573c7",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "15",
+    "chunk_index": "14",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n15 \n \n \n \n5. Open Windows Explorer, and put your thumb drive with your slf file in a USB port. Copy the file \nto c:\\Program Files\\Symantec [in Win7, c:\\Program Files (x86)\\Symantec].  Close Windows \nExplorer, and eject your USB thumb drive. \n \n6. Click \u201cNext>\u201d in the window shown above.  Click on \u201cAdd File\u201d. From the Symantec \u201cOpen\u201d \nwindow, navigate to the slf file, select it, and click \u201cOpen\u201d.  The file is now listed in the \u201cUpload \na Symantec License file (.slf)\u201d window. Click \u201cNext>\u201d. \n \n7. You will now see \u201cNew Serial Numbers\u201d, with your file listed. Click \u201cNext>\u201d. \n \n8. You will now see \u201c1 new license has been successfully activated.\u201d Click \u201cFinish.\u201d \n \n \n \n \nThis completes the license installation."
+  },
+  {
+    "chunk_id": "67812309-6856-4e28-b819-e5c929939cd0",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "16",
+    "chunk_index": "15",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n16 \n \n \n \n9. From this \u201cAdmin\u201d tab, on the lower left, select \u201cInstall Packages.\u201d \n \nYou will see the following window: \n \n \n \n \n10. At the upper left, click on \u201cClient Install Feature Set\u201d, and then click on \u201cAdd Client Install \nFeature Set\u201d in the middle on the left. \n \n11. In the Name box, type in \u201cmaxDNA \u2013 Basic Protection\u201d (without the quotes). \n \n12. In the checkboxes below: \nLeave \u201cVirus, Spyware\u2026\u201d Checked \nUncheck \u201cPOP3/SMTP Scanner\u201d; just acknowledge the warning \nUncheck \u201cProactive Threat Protection\u201d \nUncheck \u201cNetwork Threat Protection\u201d \n \nThe reason for unchecking these options is that, with no Internet access for the Manager, the \nManager cannot get updates from Symantec for these features (only anti-virus definitions can be \ndownloaded and replaced manually)."
+  },
+  {
+    "chunk_id": "c245b91a-c1a4-49a1-a8ca-90f8d7f6c2d5",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "17",
+    "chunk_index": "16",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n17 \n \n \n \n \nHere is what the window should look like. Click \u201cOK\u201d to complete. \n \n \n13. In the main Symantec Endpoint Protection Manager window, click on the \u201cClients\u201d tab (at the \nmiddle left)."
+  },
+  {
+    "chunk_id": "973fd3bc-1ca6-4c39-b536-5d0923dd6b80",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "18",
+    "chunk_index": "17",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n18 \n \n14. Select \u201cMy Company\u201d, which is a Group.  Below \u201cMy Company\u201d in the middle, select the \n\u201cPolicies\u201d tab. \n \n \n \n15. Under \u201cSettings\u201d, on the right-middle, select \u201cCommunications Settings\u201d."
+  },
+  {
+    "chunk_id": "db5d27ce-d8fc-4c4e-8f0e-64cb15002cf2",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "19",
+    "chunk_index": "18",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n19 \n \n \n \n16. Under the \u201cDownload\u201d section, select \u201cPull Mode.\u201d Click on \u201cOK\u201d."
+  },
+  {
+    "chunk_id": "ea2bd149-e101-4ca9-939e-564b11086360",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "20",
+    "chunk_index": "19",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n20 \n \n \n17. Under Settings, select \u201cExternal Communications Settings.\u201d \n \nUncheck \u201cLet computers automatically forward\u2026\u201d \nUncheck \u201cAllow Insight hookups\u2026\u201d Confirm that you want that setting. Click \u201cOK\u201d. \n \nThe reason for changing these settings is that the Manager lacks Internet access. \n \n \n \n18. You are returned to the My Company Policies tab.  Under Location-specific Policies and Settings \n| Location-Specific Policies: \n \n19. Find \u201cFirewall policy [shared]\u201d. Click on \u201cTasks\u201d on the right.  Under \u201cTasks\u201d, click on \n\u201cWithdraw Policy.\u201d You will be asked for confirmation. Answer \u201cYes\u201d. The Firewall Policy will \nbe deleted from the list. \n \n20. Find \u201cIntrusion Prevention policy [shared]\u201d. Click on \u201cTasks\u201d on the right. Click on \u201cWithdraw \nPolicy\u201d. You will be asked for confirmation. Answer \u201cYes\u201d. The Intrusion Prevention policy will \nbe deleted from the list. \n \n21. Find \u201cApplication and Device Control policy [shared]\u201d. Click on \u201cTasks\u201d. Click on \u201cWithdraw \nPolicy\u201d and click \u201cYes\u201d to confirm. The policy will be deleted. \n \nYou will keep the three policies: \u201cVirus and Spyware Protection\u201d, \u201cLive Update Settings\u201d, and \n\u201cExceptions\u201d. \n \n22. Next, click on \u201cExceptions Policy [shared]\u201d.  A popup, \u201cEdit Policy\u201d, comes up. Click on \u201cEdit \nShared\u201d."
+  },
+  {
+    "chunk_id": "3e19595e-cea0-4c71-9be2-a85b22231bba",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "21",
+    "chunk_index": "20",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n21 \n \n23. A new window, \u201cExceptions Policy\u201d, is displayed.  Select \u201cExceptions\u201d on the left. \n \n \n \n24. Under Exceptions, click \u201cAdd \uf071\u201d. Select \u201cWindows Exceptions \uf075\u201d. Click on Extensions. \n \n25. For each file extension, click in the text box to the left of \u201cAdd\u201d. Enter an extension as 2 or 3 \ncharacters, then click \u201cAdd\u201d.  The extensions to be added are: \n \n4E \n4F \nmxs \nmn \nmxo \nevt \nhdf \nhed \nhrf \n \nNow click on \u201cOK\u201d to complete. \n \n \n \nAll of the policies that you just set up will be inherited by all Groups that you define that are \nsubgroups of \u201cMy Company\u201d.  Click on \u201cOK\u201d to close the Exceptions Policy window."
+  },
+  {
+    "chunk_id": "ee03b414-5e91-478b-9275-e0c109a16871",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "22",
+    "chunk_index": "21",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n22 \n \n26. On the left in the main window, right-click on the group \u201cMy Company\u201d. Select \u201cAdd a group\u201d. \nFor the Group Name, enter \u201cWin XP Clients\u201d, but without the quotes. \n \n27. Again, right-click on the group \u201cMy Company\u201d. Select \u201cAdd a group\u201d. For the Group Name, \nenter \u201cWin7 Clients\u201d, but without the quotes. \n \nThis completes the preparation of Symantec Endpoint Protection Manager. At the beginning of Part VI, \nyou can proceed to step 3; the first two steps are listed there because you might want to go back to install \nmore clients after SEPM is already set up. \n \n \nPart VI: Client Installation \n \nAt the maxSTATION designated as the Manager: \n \n1. Log in as Administrator. \n \n2. Go to Start Orb | All Programs | Symantec Endpoint Manager | Symantec Endpoint Manager. Log \nin to SEPM with the \u201cadmin\u201d user name and the password that you created and documented in \nAppendix D. Then click on the tab on the left, \u201cClients\u201d. \n \n3. Click on the \u201cClients\u201d tab under the words, \u201cMy Company\u201d. Below is the view you will see. \n \n \n \n \n4. Click on the \u201cWin XP Clients\u201d group on the left. On the lower left, click on \u201cAdd a client\u201d. \nYou will see the following window."
+  },
+  {
+    "chunk_id": "6c217bf1-d718-4088-8beb-8799ea15b5f2",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "23",
+    "chunk_index": "22",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n23 \n \n \n \n \n5.   \u201cNew Package Deployment\u201d is already selected. Click \u201cNext>\u201d. \n \n \n \n6. In this window, \n \na. The \u201cInstall Packages:\u201d selection does not need to be changed; SEPM will automatically select \nthe correct package. \n \nb. The \u201cInstall Feature Sets:\u201d selection must be changed to \u201cmaxDNA \u2013 Basic Protection\u201d, the set \nthat you created in Part V. \n \nc. The \u201cInstall Settings:\u201d selection remains at \u201cDefault Client Installation Settings\u201d. \n \nd. Under \u201cContent Options:\u201d select \u201cBasic content\u201d."
+  },
+  {
+    "chunk_id": "e98ab1ef-c6d7-4be4-82bf-0c09df7163a5",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "24",
+    "chunk_index": "23",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n24 \n \n \ne. Under \u201cPreferred Mode:\u201d leave the selection at \u201cComputer mode\u201d. Click \u201cNext>\u201d. \n \n7. The next window appears.  If it is not already selected, select \u201cRemote Push\u201d and click \u201cNext>\u201d. \n \n \n \n \n8. Now you will need to select the computer(s) to which you will deploy SEP. The Computer \nSelection window shows a Browse Network window.  Expand Microsoft Windows Network to \nreach your Workgroup, to show a list of all of the maxSTATIONs within the Workgroup.  The \nlist is built by Windows Networking."
+  },
+  {
+    "chunk_id": "e126ef6a-98d1-445d-8549-f3c92ec88b75",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "25",
+    "chunk_index": "24",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n25 \n \n9. Using the CTRL key to select each Windows XP maxSTATION, including the Manager \ncomputer itself. When all of the computers that you intend to deploy have been selected, push the \n>> button. \n \n10. Experience has shown that not all of the client stations may show up in the client list in the left \npane, due to a bug either in Windows or in Symantec Manager.  If you know that a client is \nmissing from the list, you can search for it individually. To do this, press the \u201cSearch Network\u201d \nbutton. Initially, no computers will be listed. \n \n11. Click the \u201cFind Computers\u201d button. The \u201cFind Computers\u201d window will appear. \n \n12. The window can be used one of two ways. You can either enter an address range, such as \n172.16.160.1 to 172.16.160.20, representing the IP addresses of the client computers; or you can \nenter the name of the client computer that you are attempting to reach. The IP address range can \nbe used to force Symantec to use whichever network (maxNET \u201eA\u201f, maxNET \u201eB\u201f, or a third \nnetwork if you have one installed) you wish to use for Symantec traffic alone. \n \n \n \n13. Below is an example. There is a maxSTATION, \u201cHIST4\u201d, at address 172.16.160.47.  Pushing \n\u201cOK\u201d starts the search.  Searching can take a long time; thus it\u201fs a good idea to limit the range of \naddresses to search."
+  },
+  {
+    "chunk_id": "5fa9d6de-7341-48c6-8ae3-fd6b9fb1b90b",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "26",
+    "chunk_index": "25",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n26 \n \n14. When HIST4 is found, the \u201cComputer Selection\u201d screen now looks like the following: \n \n \n \n \n15. After you have selected the computer(s) that will be deployed, click \u201cNext>\u201d. \n \n \n16. The Credentials popup will appear.   \n \n \n \n17. Enter the Administrator password that is used by all of your maxSTATIONs, then press \u201cOK\u201d.  If \nany computer cannot be reached, push \u201cCANCEL\u201d, and keep going.  As each computer is \ncontacted and credentialed, it will be added to the list, and its Operating System type, either 32-\nbit or 64-bit, will be shown."
+  },
+  {
+    "chunk_id": "5f48fe3b-2163-4dab-803d-3d7fcf6e474e",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "27",
+    "chunk_index": "26",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n27 \n \n \n \n18. Click \u201cNext>\u201d to initiate install to all of the Clients on the list. You may be asked for \nconfirmation that you want to send client software to the list.  Click \u201cSend\u201d. \n \n19. The progress for each Client will be shown.  The following window summarizes all of the Client \ninstalls. \n \n \n \n20. After all of the Client maxSTATIONs have been deployed, you can click \u201cNext>\u201d. You will see \nthe message, \u201cClient Deployment Wizard Complete\u201d. Click \u201cFinish\u201d. \n \n21. Check the screen of each Client computer to which you deployed SEP.  You will see the Live \nUpdate Status appear.  Click \u201cClose\u201d to complete the installation at each Client. \n \nOnce installation has been initiated at a client maxSTATION, it can take minutes to reach \ncompletion.  You can expect that, upon completion of the installation, you will see a notice that"
+  },
+  {
+    "chunk_id": "3a42ed46-a5f3-4122-b816-726806e0653a",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "28",
+    "chunk_index": "27",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n28 \n \nthe anti-virus definition files are out of date.  Just click \u201cClose\u201d.  You will be updating them later. \nYou can expect to see the SEP shield in the System Tray. \n \nThe following window may appear only on the SEP Manager, after SEP is installed in the \nManager. \n \n \n \n22. Exit from the SEP Manager (log off, then press \u201cExit\u201d).  Then command the Manager to \u201cRestart \nNow\u201d. After restart, log in as Administrator again. \n \n23. Restart each Client maxSTATION, then log in as Administrator again. \n \n24. If you have Windows 7 64-bit Clients, and / or the Manager is a Windows 7 computer, repeat all \nof the steps above (Part VI \u2013 Steps 1 to 17), but at Step 4, select the \u201cWin 7\u201d Group, and at Step \n9, select the Windows 7 clients. \n \n25. Restart the Manager and all Clients. \n \n \nPart VII:  Enabling the Symantec Shield \n \nFor the Windows 7 Clients alone, the Symantec Shield does not automatically appear on the System Tray \nfor users that can access the Desktop.  The following procedure is not needed for Windows XP clients, \nonly Windows 7 clients. \n \nFor each user (usually just those users that are members of the Administrators group or the Engineers \ngroup), perform the following steps. \n \n1. On the System Tray, click on the (\uf070) symbol.  This will call up a window showing all of the \nhidden icons, of which one will be the Symantec shield.  \n \n2. Below the icons, you will see the entry, \u201cCustomized\u201d. Select that."
+  },
+  {
+    "chunk_id": "eeff5dde-9aa6-49e2-9a7f-78cdde2910f4",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "29",
+    "chunk_index": "28",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n29 \n \n \n \n \n3. In the list (shown above) that appears in the window, find \u201cSymantec Service Framework\u201d, and \nuse the pull down to select the entry \u201cShow icon and notifications\u201d. \n \n4. Click \u201cOK\u201d. The shield will now appear on the System Tray. \n \nThis Part is completed once you have done this for each Desktop-enabled user for each Windows 7 client \nstation. \n \n \n \nThis completes the installation of SEP to the Manager and to the Clients.  Did you remember to re-enable \nauto logon if the station had it previously?  Did you remember to re-enable the maxDNA services from \nStartupConfig?  See Part I, \u201cActivities Prior to beginning Installation\u201d, for reminders. Do this for the SEP \nManager as well as for all of the Client stations. \n \n \nPart VIII:  Enabling Viewing of the Definitions Date \n \nFor the Windows XP Clients alone, SEP 12.1 introduced a \u201ebug\u201f that prevents all users except for \nAdministrators from seeing the version of Definitions that have been installed (the other users see only \n\u201cWaiting for updates\u201d).  This is not an issue with Windows 7 Clients, so you can skip this Part if you have \nno Windows XP clients. \n \n1. Log in as Administrator. \n \n2. Open Symantec Endpoint Protection. \n \n3. Select \u201cChange Settings\u201d on the left."
+  },
+  {
+    "chunk_id": "d449e5c0-0ada-42f9-8c32-27115a916364",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "30",
+    "chunk_index": "29",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n30 \n \n4. Under \u201cClient Management\u201d, select \u201cConfigure Settings\u201d. \n \n5. In the \u201cClient Management Settings\u201d window, select the tab \u201cTamper Protection\u201d. \n \n6. At the top, uncheck \u201cProtect Symantec security software from being tampered with\u2026\u201d \n \n7. Click \u201cOK\u201d to apply and close. \n \n8. Open Windows Explorer. Navigate to C:\\Documents and Settings\\All Users\\Application \nData\\Symantec\\Symantec Endpoint Protection. \n \n9. Right-click the folder name, and select Properties; Select Security. \n \n10. Add two groups: Engineers and Operators.  Their rights can be the default rights. \n \n11. Go to Advanced. \n \n12. Check the box next to \u201cReplace permission entries on all child objects\u2026\u201d \n \n13. Click \u201cOK\u201d.  An \u201care you sure\u201d message box will come up.  Click \u201cYes\u201d. \n \n14. Close out the Properties window. \n \n15. Close out Windows Explorer. \n \n16. Go back to Symantec Endpoint Protection, and re-enable the Tamper Protection using the same path \nlisted above. \n \n17. Close out Symantec Endpoint Protection. \n \nThis completes the actions for one Windows XP client; repeat these steps for each of the XP clients."
+  },
+  {
+    "chunk_id": "d86d6ae3-486f-4b93-8bd4-955485e96b21",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "31",
+    "chunk_index": "30",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n31 \n \n \nPart IX:  Updating the Virus Definition files \n \nAs was previously discussed, since a maxSTATION is not connected to the Internet, there isn\u201ft a way to \nuse Live Update to get the latest virus definition files.  Instead, you will use the Intelligent Updater to get \nthe latest virus definition files.  The easiest way to perform this step is to use an Internet-connected \ncomputer to download the packed file; store the file on a thumb drive; and then load the file from the \nthumb drive on to the Manager.  The packed file can vary in size from 120MB to 170MB. \n \nThe assumption is that you have a thumb drive that can attach via USB to both a computer with Internet \naccess and to the maxSTATION that is acting as the SEP Manager.  Be sure to set that up, if you have not \ndone so yet. \n \nAt the computer with Internet access, perform the following steps.  In most of the steps, the result of the \nstep will be to call up a new page. \n \n1. Point your web browser to www.symantec.com. You will see the following page, or something \nsimilar (Symantec\u201fs opening page gets \u201eimproved\u201f just when you think that you \u201eknow\u201f it). \n \n \n \n \n2. At the top, hover over the \u201cSecurity Response\u201d area. A popup will appear. On the left, underneath \n\u201cSTAY SECURE\u201d, you will see \u201cUpdates\u201d and \u201cVirus Definitions and Security Updates.\u201d Select that \noption. \n \n3. The \u201cVirus Definitions & Security Updates\u201d page will appear."
+  },
+  {
+    "chunk_id": "d9247382-1516-4558-8503-49826fdb56f0",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "32",
+    "chunk_index": "31",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n32 \n \n \n \n \n4. The \u201cSelect product\u201d default entry is \u201cSymantec Endpoint Protection 12.1\u201d.  Change the entry to that \nversion if the default is some other version. \n \n5. The entry below is \u201cFile-Based Protection (Traditional Antivirus)\u201d. Select \u201cDownload: Virus \nDefinitions\u201d. \n \n6. The \u201cSymantec Endpoint Protection | Symantec Corporate Edition\u2026\u201d page appears. Scroll down the \npage to the entry labeled \u201cManager Installations on Windows platforms (32-bit)\u201d. Underneath that \nyou will find \u201cSymantec Endpoint Protection Manager installations on Windows platforms (32-bit)\u201d. \nThe fact that it says \u201c32-bit\u201d even when you have Windows 7 clients that are 64-bit is OK \u2013 the file \nfor 32-bit and 64-bit Managers and clients is the same. \n \n \n \n7. Click on the name of the file with the \u201cjdb\u201d suffix.  You want to Save it to the computer.  When you \nclick on Save, you will be shown a Save As dialog box.  Click on Save to initiate the download and to \nstore the file on the PC.   \n \n8. The file that you just downloaded will be called (name).zip.  You have to manually rename the file to \nuse the suffix \u201c.jdb\u201d, because that is the correct suffix that will be recognized by the SEPM."
+  },
+  {
+    "chunk_id": "babe39d9-3dc8-411b-81cd-9f6c009b9099",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "33",
+    "chunk_index": "32",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n33 \n \n \n9. At the PC, plug in the thumb drive, copy the .jdb file to the drive, and then remove the drive. \n \n10. At the station that is the SEP Manager, you must log in as either Administrator or Engineer.  You \ncannot log in as Operator, because you will not be able to access the Start Menu in order to run \nWindows Explorer. \n \n11. Plug the thumb drive into the SEP Manager. \n \n12. Where you copy the .jdb file depends on whether the Manager is running Windows XP or Windows \n7. \n \nIf the Manager is Windows XP, copy the jdb file to C:\\Program Files\\Symantec \n\\Symantec Endpoint Protection Manager\\data\\inbox\\content \\incoming. \n \nIf the Manager is Windows 7, copy the jdb file to C:\\Program Files (x86)\\Symantec \n\\Symantec Endpoint Protection Manager\\data\\inbox\\content\\incoming. \n \n13. Remove the thumb drive from the maxSTATION.  Use Appendix E\u201fs form to document the date and \nthe person who performed the update. Close out Windows Explorer. \n \nThe Symantec software on the Manager will automatically discover the .jdb file that you just copied there, \nand process it.  After the file has been processed, it will automatically be sent to all of the client \nmaxSTATIONs that are managed by this Manager.  This entire process can take several minutes."
+  },
+  {
+    "chunk_id": "6c0825f2-2c17-4ff5-9367-e29c4caf299d",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "34",
+    "chunk_index": "33",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n34 \n \n \nAppendix A \u2013 Allowing Network Access Sharing \n \nThe following steps need to be performed ONLY if you have not installed maxSTATION software in a \nWindows XP-based maxSTATION, yet. \n \nIn order for SEP to be installed at the client stations, you must make a security change to each client \nstation.  Since this change is already performed during installation of maxSTATION software, this change \nneed be done only if you are installing SEP before you are installing maxSTATION software. \n \nAt each client station: \n \n1. Log on as Administrator. \n \n2. Go to Start | Control Panel | Administrative Tools. \n \n3. Double-click on \u201cLocal Security Policy\u201d. \n \n4. Under the \u201cLocal Policies\u201d section of the tree, select \u201cSecurity Options\u201d. \n \n5. Scroll down to \u201cNetwork Access: Sharing and Security Model for local accounts\u201d. \n \n6. Right-click on that entry, then select Properties. \n \n7. By default, the entry will be \u201cGuest only \u2013 local users authenticate as Guest\u201d.  Change the setting \nto \u201cClassic \u2013 local users authenticate as themselves\u201d."
+  },
+  {
+    "chunk_id": "4fa0c3af-6216-4390-9541-f59cf6ea0631",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "35",
+    "chunk_index": "34",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n35 \n \n \nAppendix B \u2013 Re-enabling Windows Features \n \nThe following steps need to be performed ONLY if the Windows XP-based maxSTATIONs have had the \nWindows Hardening steps #4 (disabling services) and  #10 (disabling default shares) performed on them \ndue to a previous Initial Protection procedure.  SEP requires that, for installation, the Remote Registry \nService and the (hidden) default shares must be enabled at the Manager station as well as any Client \nstations. \n \nThese features can be enabled via the following procedure. \n \nOnly if the maxSTATION is running Windows XP, do the following: \n \n1. As user Administrator, navigate to Control Panel |Administrative Tools | Services. Find the \nservice called \u201cRemote Registry\u201d. It should have been disabled.  Change it to Automatic. \n \n2. As user Administrator, navigate to Control Panel | Administrative Tools | Services. Find the \nRemote Registry Service.  Set it to Automatic, and start it. \n \n3. As user Administrator, navigate to the Cyber Security Gold Program CD\u201fs MSWindows \nHardening folder. The CD should be stored in a sleeve in the Site Security Log binder. \n \n4. In the folder, double-click on the file called \u201cEnable_Default_Shares.reg\u201d to install the Registry \nfix. \n \nAfter the above steps are completed, the maxSTATION must be rebooted before the changes will take \neffect. \n \n \n \n \nUpon completion of this entire installation procedure, the Remote Registry Service and default shares \nshould be disabled again. Follow the instructions in the MS Windows Hardening document steps #4 and \n#10."
+  },
+  {
+    "chunk_id": "6076f052-88d7-48f8-9d62-9c6e1a1311cc",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "36",
+    "chunk_index": "35",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n36 \n \n \nAppendix C \u2013 Removal of Previously-installed Symantec Security Software \n \nThe following steps need to be performed ONLY if the maxSTATIONs have any other Symantec security \nproduct currently installed in them.  This step is necessary in order to install SEP correctly. You must do \nthis to the Manager as well as all of the Clients, regardless of the Operating System. \n \nObtain the ZIP file \u201cCleanWipe CleanWipe-v12.1.1000.157.zip\u201d. It can be found on the Metso-supplied \nSymantec Endpoint Protection DVD. \n \n1. Be sure that auto-login is disabled on the computer; you must log in as Administrator each time \nthat CleanWipe wants to reboot, and you can\u201ft log in as another user first. \n \n2. Log in as Administrator. \n \n3. Run StartupConfig to disable all maxSTATION services from running while the removal of the \nSymantec software is underway.  You should also, before running this package, stop all of the \nmaxSTATION services (run c:\\mcs\\sbp\\ServicesStop.exe). \n \n4. Copy the CleanWipe ZIP file to c:\\. \n \n5. Open the file, and copy its contents to c:\\. When this is done, there will be a file called \n\u201cCleanWipeStub.exe\u201d and a folder called \u201capp\u201d in the root directory of C:\\. \n \n6. Double-click on CleanWipeStub.exe.  This will start up the CleanWipe facility. \n \n7. Every time you are asked a question, click on \u201cYes\u201d or \u201cOK\u201d, the defaults. \n \n8. CleanWipe will tell you that it needs to reboot the maxSTATION twice.  Each time that this \nhappens, you should allow the reboot, and then log in as Administrator. \n \n9. After the second reboot, CleanWipe will tell you that it has completed.  The computer is now \nready for installing SEP."
+  },
+  {
+    "chunk_id": "6cc00934-e354-407f-b197-1cab910c6ed9",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "37",
+    "chunk_index": "36",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n37 \n \nAppendix D \u2013 Documenting Important Information \n \n \nWrite down the date of installation and password assignment _____________________________. \n \n \nWrite down the name of the customer plant _______________________________. \n \n \nWrite down the Unit Number, if there is a Manager per Unit ______________________________. \n \n \nWrite down the name of the SEP Manager PC _______________________________. \n \n \nWrite down the log-in password for the Manager _______________________________. \n \nDon\u201ft forget the password rules: \n \na) Password should be at least 8 characters long. \n \nb) Password should contain alpha, numeric, and special characters (such as ! # $ % & / \\ < > ). \n \nc) Password should not spell any English word. \n \n \nPasswords formed from Passphrases are easier to remember.  You might substitute an occasional \nvowel with a special character. \n \nExample: \u201cMS287PMS&M\u201d is easier to remember as \u201cMy Server number 287 Protects My System \nand Me.\u201d"
+  },
+  {
+    "chunk_id": "d418dea0-193f-414f-bc85-c563dc064e6b",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "38",
+    "chunk_index": "37",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n38 \n \n \nAppendix E \u2013 SEP AntiVirus Definition Updates Performed \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________"
+  },
+  {
+    "chunk_id": "22ac6e63-60df-4775-82f5-a7b1e3c46b65",
+    "document_id": "1",
+    "filename": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "page_number": "39",
+    "chunk_index": "38",
+    "text": "Copyright \uf0d3 2012 by Metso Automation USA Inc. All rights reserved. \n39 \n \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________ \n \n \nDate  ______________  \nName _______________________________"
+  },
+  {
+    "chunk_id": "de0bf923-1023-402b-b150-ad7857258ce0",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "1",
+    "chunk_index": "0",
+    "text": "Symantec Endpoint Protection 14 \n(for maxDNA) \n \n \n \nUser Manual \n \n \n \n \n \nVersion 1, Revision 2 \nFebruary 26, 2018 \n \n \n \n \nValmet Inc \n2750 Morris Road \nLansdale, PA 19446"
+  },
+  {
+    "chunk_id": "1d03e905-75dc-4923-b036-1186b311545d",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "2",
+    "chunk_index": "1",
+    "text": "Symantec Endpoint Protection14 \n \nPage ii \nmaxDNA \n \nValmet Inc \n \n \n \n \nDisclaimer:  \n \nValmet retains the right to change information in this document without notice. \nValmet believes the information in this document to be reliable and accurate but it is not guaranteed. Using and relying \non this document is at your sole risk. Valmet is neither liable nor responsible for any loss, damage or expense arising \nfrom any omission or error in this document.  \nValmet GIVES NO WARRANTIES, EXPRESS OR IMPLIED. ALL IMPLIED WARRANTIES, INCLUDING IMPLIED \nWARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT ARE \nDISCLAIMED AND EXCLUDED BY Valmet IN NO EVENT SHALL Valmet BE LIABLE FOR ANY CONSEQUENTIAL, \nINCIDENTAL OR INDIRECT DAMAGES, OR FOR ANY LOSS OF PROFIT, REVENUE, DATA, COMPUTER \nPROGRAMS, OR OTHER ASSETS, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.  \nThis document does not constitute a recommendation, endorsement or guarantee of any of the hardware or software \nproducts tested or the hardware and software used in testing the products.  \nThe testing does not guarantee that there are no defects or errors in the products. It does not guarantee that the products \nwill meet your requirements, expectations or specifications or that they will operate without interruption.  \nThis document does not imply any sponsorship, endorsement, affiliation or verification by or with any company \nmentioned in the document.  \nAll trademarks, service marks, and trade names used in this document are the trademarks, service marks, and trade \nnames of their respective owners. No endorsement, sponsorship, affiliation or involvement in the testing, the document or \nValmet is implied nor should it be inferred. \n \nCopyright \uf0d3 2018 by Valmet Inc. All rights reserved."
+  },
+  {
+    "chunk_id": "2160240e-72bb-4549-b9e2-b0fcd677a3a6",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "3",
+    "chunk_index": "2",
+    "text": "Symantec Endpoint Protection14 \n \nPage iii \nmaxDNA \n \nValmet Inc \n \n \n \n \nRevision History \nRevision \nDate \nAuthor \nDetails \nV1R1 \n2017/02/16 \nHarminder Singh \nInitial draft  \nV1R2 \n2018/02/26 \nHarminder Singh \nUpdated for SEP 14 RU1 MP1"
+  },
+  {
+    "chunk_id": "998bac59-89c8-4da1-adf5-b39bda05cc48",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "4",
+    "chunk_index": "3",
+    "text": "Symantec Endpoint Protection14 \n \nPage iv \nmaxDNA \n \nValmet Inc \n \n \n \n \n1 \nIntroduction ................................................................................................................ 1 \n2 \nPrerequisites.............................................................................................................. 2 \n3 \nSymantec Endpoint Protection Licensing .................................................................. 3 \n3.1 Obtaining a Symantec License File ............................................................................... 3 \n3.2 Maintaining your Symantec Licenses ............................................................................ 8 \n4 \nConsideration for the role assignment ....................................................................... 9 \n5 \nUpgrading SEP Manager ......................................................................................... 10 \n6 \nUpgrading SEP Clients ............................................................................................ 12 \n7 \nEnabling Network Discovery on client stations ........................................................ 15 \n8 \nInstalling the SEP Manager on Security Server ....................................................... 16 \n8.1 Installation .................................................................................................................. 16 \n8.2 Configuration .............................................................................................................. 20 \n9 \nPreparation of the SEP Manager ............................................................................. 25 \n9.1 Activating License ....................................................................................................... 25 \n9.2 Setting Client Install Feature Set ................................................................................. 30 \n9.3 Site Properties Setup .................................................................................................. 32 \n9.4 Setting up Client Policies ............................................................................................ 36 \n9.4.1 Communication settings ................................................................................... 36 \n9.4.2 External communication Settings ..................................................................... 38 \n9.4.3 Withdraw Firewall Policy ................................................................................... 42 \n9.4.4 Withdraw Application and Device Policy ........................................................... 42 \n9.4.5 Withdraw Memory Exploit Mitigation Policy ...................................................... 43 \n9.4.6 Withdraw Integrations Policy ............................................................................ 43 \n9.4.7 Exceptions Policy setup.................................................................................... 43 \n9.4.8 Live Update Policy setup .................................................................................. 46 \n9.4.9 Intrusion Prevention Policy Setup ..................................................................... 49 \n9.4.10 Virus and Spyware Policy Setup ....................................................................... 49 \n9.4.11 Creating maxDNA Group .................................................................................. 69 \n10 Client Installation via Network Remote Push ........................................................... 70 \n11 Enabling the Symantec Shield ................................................................................. 82 \n12 Updating the Virus Definition files ............................................................................ 83 \nAppendix A \u2013 Allowing Network Access Sharing ........................................................... 87 \nAppendix B \u2013 Re-enabling Windows Features .............................................................. 88 \nAppendix C \u2013 Removal of Previously-installed Symantec Security Software ................ 89"
+  },
+  {
+    "chunk_id": "6ebf91de-e783-4953-a249-c9c0168acff2",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "5",
+    "chunk_index": "4",
+    "text": "Symantec Endpoint Protection14 \n \nPage v \nmaxDNA \n \nValmet Inc \n \n \n \n \nAppendix D \u2013 Disaster Recovery .................................................................................. 90 \nAppendix E \u2013 Documenting Important Information ........................................................ 92 \nAppendix F \u2013 SEP Antivirus Definition Updates Performed .......................................... 93"
+  },
+  {
+    "chunk_id": "a8474a8e-5186-4f4a-8a7a-3d53f5be1560",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "6",
+    "chunk_index": "5",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 1 \nmaxDNA \n \nValmet Inc \n \n \n1 Introduction \n \nThe assumption is that you are going to install the antivirus package on a series of maxSTATIONs \nas clients. Note that Endpoint Protection Manager 14 cannot be installed on a computer running a \nMicrosoft Windows desktop operating system. Therefore, a Security Server needs to be installed \nwithin the maxDNA system.  In a maxDNA system, there can be multiple Symantec Endpoint \nProtection managers, with each manager responsible for different clients.  For instance, if there are \nmultiple generating Units, there may be a manager per Unit, with all the maxSTATIONs supporting \na Unit assigned to that manager.  Each manager would have its own Groups and separate \npassword. \n \nThe Clients can be maxSTATION Version 6.x on Windows 7, or maxSTATION Version 7.x on \nWindows 10.  The Symantec Endpoint Protection 14 does not work with Windows 2000 & Windows \nXP, so it cannot be used with maxSTATION Version 3.x & Version 4.x. In maxDNA, this package \nhas been tested as client with:  \n\uf0b7 \nWindows 7 x64 Service Pack 1 \n\uf0b7 \nWindows 10 x64 (1607) \n\uf0b7 \nWindows Server 2008 R2 x64 Service Pack 1 \n\uf0b7 \nWindows Server 2016 x64 (1607).  \n \nThe Endpoint Protection Manager is tested with the Security Server running Windows Server 2016 \nx64 (1607).   \n \nNOTE: for the remainder of this document, Symantec Endpoint Protection will be referred to as \n\u201cSEP\u201d; Symantec Endpoint Protection Manager will be referred to as \u201cSEPM\u201d; the manager \ncomputer will be referred to as the \u201cManager\u201d; and a client computer will be referred to as a \n\u201cClient\u201d."
+  },
+  {
+    "chunk_id": "34144f38-b660-4ebe-b0f6-c6d77352714d",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "7",
+    "chunk_index": "6",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 2 \nmaxDNA \n \nValmet Inc \n \n \n2 Prerequisites \n \nThe following are the hardware requirements and naming convention for the SEP computer. \n \n1. The Manager computer must have  \na. Intel Pentium Dual-core processor or equivalent minimum (8-core or more \nrecommended). \nb. 2GB of RAM minimum (8GB or more RAM recommended). \nc. 40GB of HDD minimum (200GB recommended). \nd. DVD drive.  \n \n2. The Client computer must have  \na. Intel 2GHz Pentium 4 processor x86-64 support or equivalent minimum. \nb. 1GB of RAM minimum (2GB or more RAM recommended). \nc. 395 MB of HDD minimum for standard client. \n \n3. The Manager must have minimum Internet Explorer version 11 installed.  The clients do not \nhave this requirement.  \n \n4.  The Manager Computer name must not contain underscores.  While Microsoft\u2019s \nnetworking software permits underscores in a computer name, the published standard for \nTCP networking (RFC 952) states that only alphabetic, numeric, or the dash (hyphen) \ncharacters are permitted in a \u2018host name\u2019.  This means that, before you can install this \npackage, you will have to make sure that the Manager\u2019s name does not have an \nunderscore character.  The Client names can contain an underscore."
+  },
+  {
+    "chunk_id": "c5b500c3-cba4-4c12-b8e4-400495a8c6bc",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "8",
+    "chunk_index": "7",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 3 \nmaxDNA \n \nValmet Inc \n \n \n3 Symantec Endpoint Protection Licensing \n3.1 Obtaining a Symantec License File \n \nSymantec permits product registry in two ways. The first way assumes that the manager computer \nhas Internet access \u2013 but the manager computer in this application does not, so that method is not \nexplained.   \n \nThe second way is to download a license file from Symantec, using the information provided in the \nSymantec License document that you were given when you purchased the licenses. Here are the \ninstructions for the use with this method. \n \nGo to https://licensing.symantec.com. \n \nYou will be redirected to the following page. Note that the internet pages may have been upgraded \nor reorganized by Symantec, the following instructions may be treated as guidelines to navigate to \nthe license portal. \n \n \n \nClick on the button, \u201cGo to My Symantec\u201d. The page looks like this."
+  },
+  {
+    "chunk_id": "d41c1f14-70a6-4f91-a81b-a590fe751512",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "9",
+    "chunk_index": "8",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 4 \nmaxDNA \n \nValmet Inc \n \n \n \n \nClick \u201cLogin\u201d to display the following page.  \n \n \n \nYou must have an account with Symantec.  If you do not, then you can create one by following the \n\u201cRegister Now\u201d button."
+  },
+  {
+    "chunk_id": "cd52088c-be41-4fe7-9b61-94d6931c6dd6",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "10",
+    "chunk_index": "9",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 5 \nmaxDNA \n \nValmet Inc \n \n \n \nAfter you have an account, click on \u201cLicensing\u201d on the page after login. The following page will be \ndisplayed. \n \n \n \nIf you have already registered your license, then proceed to \u201cView All licenses\u201d.  If you have not, \nthen click on \u201cNew and Renewal Purchase\u201d.  \n \nYou will see the following page."
+  },
+  {
+    "chunk_id": "1191fdb6-f1a9-45af-bebe-660dde08fda9",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "11",
+    "chunk_index": "10",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 6 \nmaxDNA \n \nValmet Inc \n \n \n \n \nEnter your Serial Number, and press, \u201cSUBMIT\u201d.  The serial number that you need to enter is \nshown on your Symantec license paperwork, in the left-most column. \n \nNow you can view all licenses.  The page looks like the example shown below:"
+  },
+  {
+    "chunk_id": "7c7c009b-10b6-416c-a62c-37e49c7361be",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "12",
+    "chunk_index": "11",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 7 \nmaxDNA \n \nValmet Inc \n \n \nNotice that, on the sample page at the bottom, there is an entry for Symantec Endpoint Protection \n14.  On the right, click on \u201cView Details\u201d. \n \n \n \n \nFrom this page, you can click on \u201cDownload License Key File (xxxxxx.slf).  Once you have \ndownloaded the file, store it on a media to apply later as per Instructions. The license file should be \ncopied to \u201cC:\\Program Files (x86)\\Symantec\u201d directory after completion of SEPM installation."
+  },
+  {
+    "chunk_id": "e7771212-330e-4fc0-bae3-0d863ea8a817",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "13",
+    "chunk_index": "12",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 8 \nmaxDNA \n \nValmet Inc \n \n \n3.2 Maintaining your Symantec Licenses \n \nIt is very important that you maintain your Symantec licenses for SEP 14. The licenses that you \ninitially purchased or that were supplied by Valmet have an expiration date (the expiration date is \nshown on your Symantec license paperwork).  After that date, you are given a grace period of 30 \ndays; after that grace period, the Manager will no longer function properly.  In addition, if the \nManager computer\u2019s hard drive fails, and you are forced into re-installing the Manager, it will not \naccept an expired license to operate; you must have a current, active license. \n \nBe proactive \u2013 know when your licenses will expire, and start your purchase request for your \nlicense renewal perhaps a month before the older license is expected to expire, so that you will be \nable to install the renewal Symantec License File just before your previous license file expires."
+  },
+  {
+    "chunk_id": "8ab24655-eeda-4895-b83f-af569ae61b62",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "14",
+    "chunk_index": "13",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 9 \nmaxDNA \n \nValmet Inc \n \n \n4 Consideration for the role assignment  \n \nNote that this Symantec product does not work with Windows 2000 & Windows XP, so it cannot be \nused with maxSTATION Version 3.x & Version 4.x. \n \nSymantec Endpoint Protection Manager 14 cannot be installed on a Microsoft Windows desktop \noperating system computer. The SEPM is tested with the Security Server running Windows Server \n2016 x64 (1607) only for maxDNA system.   \n \nThe Clients can be maxSTATION Version 6.x on Windows 7, or maxSTATION Version 7.x on \nWindows 10.  In maxDNA, this package has been tested as client with:  \n\uf0b7 \nWindows 7 x64 Service Pack 1 \n\uf0b7 \nWindows 10 x64 (1607) \n\uf0b7 \nWindows Server 2008 R2 x64 Service Pack 1 \n\uf0b7 \nWindows Server 2016 x64 (1607)."
+  },
+  {
+    "chunk_id": "789cdbe6-ebc6-4a86-a161-3ecd2c4a466f",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "15",
+    "chunk_index": "14",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 10 \nmaxDNA \n \nValmet Inc \n \n \n5 Upgrading SEP Manager \n \nNOTE: this section should be skipped if this is a new installation of SEP 14. Before beginning this \nprocedure, you must log in as Administrator. You must upgrade all management servers before \nyou upgrade any client.  \n \nThe newer version of SEP 14 is installed over an existing installation. There is no need to uninstall \nold version of SEP 14. Here is the summary of the upgrade procedure. \n \n1. \nThe SEP Manager's database contains information about all the clients and their settings \nincluding the communication settings. You must have a valid database backup to ensure \nthe integrity of your client information. Refer to Appendix D for Backing up Database details. \n \n2. \nYou must manually stop the \u201cSymantec Endpoint Protection Manager\u201d service. If you do not \nstop the service before you upgrade the server, you risk corrupting your existing SEP \ndatabase. The service starts automatically after upgrade. Go to <Control \nPanel><Administrative Tools><Services> to stop the service. \n \n3. \nStart the installation by running \u201cSetup.exe\u201d from SEP 14 DVD.  \n4. \nSelect \u201cInstall Symantec Endpoint Protection\u201d. \n5. \nSelect \u201cInstall Symantec Endpoint Protection Manager\u201d. \n6. \nReview the sequence of installation events, and then click \u201cNext >\u201d to begin installation.  \n7. \nClick \u201cI accept the terms of the license agreement\u201d; then click \u201cNext >\u201d. \n8. \nYou have already done database backup in the earlier step and hence you can skip the \nbackup by clicking \u201cNext >\u201d.  \n9. \nClick \u201cInstall >\u201d to begin installation.  \n \n10. When installation is finished, the Upgrade wizard is started. Click \u201cNext >\u201d. \n \n11. When installation is finished, the Management Server Configuration wizard is started. Click \n\u201cNext >\u201d. \n \nAccept the default ports, Click \u201cNext >\u201d. \n \nClear the check box \u201cYes, I would like to help optimize Symantec\u2019s endpoint security \nsolutions\u2026\u201d Click \u201cNext >\u201d. \n \nClear the check box \u201cRun Live Update during upgrade\u201d. Click \u201cNext >\u201d."
+  },
+  {
+    "chunk_id": "f5b0ec13-1dc1-4ed0-965f-34537eaea761",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "16",
+    "chunk_index": "15",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 11 \nmaxDNA \n \nValmet Inc \n \n \n12. Follow instructions on the screen to finish the SEP Manager\u2019s installation.  \n13. After completion of SEP Manager\u2019s installation verify client policy settings as per section \n9.4. \n14. Upgrade all the clients as per next section \u201cUpgrading SEP Clients\u201d."
+  },
+  {
+    "chunk_id": "f0be11bf-a3ca-4587-b78b-eedd47a60969",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "17",
+    "chunk_index": "16",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 12 \nmaxDNA \n \nValmet Inc \n \n \n6 Upgrading SEP Clients \n \nNOTE: this procedure can be used with upgrade or new client installation. It is recommended to \nupdate virus definition at SEP Manager first as per section \u201cUpdating the Virus definition files\u201d. \n \n1. \nLogin to Symantec Endpoint Protection Manager. \n2. \nGo to \u201cAdmin\u201d and click \u201cInstall Packages\u201d. Click \u201cClient Install Package\u201d. \n3. \nRight click on Windows 64-bit platform line and select \u201cExport\u201d."
+  },
+  {
+    "chunk_id": "34f9cd8d-ffe9-4163-88c8-574e84fd88d3",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "18",
+    "chunk_index": "17",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 13 \nmaxDNA \n \nValmet Inc \n \n \n4. \nIt is recommended to create a folder \u201cC:\\SEP Client Install Package\u201d. Select the folder \nunder Export folder. \nSelect installation features and settings as \u201cDefault Standard-Size Install Setting\u201d and \nsecurity feature as \u201cmaxDNA -  Basic Protection\u201d.  \nSet Policy mode as \u201cComputer Mode\u201d.  \nUnder Export Settings select \u201cExport a managed client\u201d. Also select \u201cmaxDNA Clients\u201d for \nexport packages. Also select \u201cAdd clients automatically to the selected group. Existing \nclients will remain in their current group\u201d.  \nClick \u201cOK\u201d."
+  },
+  {
+    "chunk_id": "67de90c2-b6d8-41d0-ba91-3763f2faa5c8",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "19",
+    "chunk_index": "18",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 14 \nmaxDNA \n \nValmet Inc \n \n \n5. \n\u201cExporting Package\u2026\u201d window with progress bar will appear.  \n \n6. \nIt may take up to 30 min for the \u201cExporting Package\u2026\u201d procedure to complete.  \n \n7. \nCopy the setup package to the client by using a removable media. Install it running \nSetup.exe. This is to be repeated at every client including the security server running \nSEPM. \nNote that it is also possible to upgrade clients automatically. On the SEPM main window select \n\u201cClients\u201d and then click \u201cInstall Packages\u201d tab. Client packages can be added with \u201cAdd a Client \nInstall Package\u201d. The packages added will be distributed automatically to the clients as per \n\u201cUpgrade Schedule\u201d / \u201cDistribute upgrade over:\u201d setup. This is recommended only if plant is in a \nshutdown condition. Moreover setting 0 to \u201cDistribute upgrade over:\u201d will result in sending \ninstallation package to clients right away. It may cause extra heavy network traffic load on the \nmaxNET depending on the number of clients. Hence it is recommended to use the above manual \nclient upgrade procedure only."
+  },
+  {
+    "chunk_id": "2b6cf23b-e369-4aad-80a7-fcb0a0d03caa",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "20",
+    "chunk_index": "19",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 15 \nmaxDNA \n \nValmet Inc \n \n \n7 Enabling Network Discovery on client stations \n \nThis section can be skipped if clients will be installed as per section 6. By default, Network \nDiscovery is disabled.  SEP Manager needs that capability when it creates a list of client stations \nduring deployment. The following steps enable this feature. \n \n1. \nAs user Administrator, open File/Windows Explorer.  On the left, you will see four \nselections: Favorites, Libraries, Computer, and Network. Click on Network. \n \n2. \nYou will see the message, \u201cNetwork discovery and file sharing are turned off\u2026 Click to \nchange\u2026\u201d Click on that message. \n \n3. \nWhen you \u201cClick to change\u201d, you will see a popup menu, \u201cTurn on network discovery and \nfile sharing\u201d. Click on that entry. \n \n4. \nClick on \u201cNo, make the network that I am connected to be a private network\u201d. \n \n5. \nWindows will search maxNET / security network for other computers, and display them as it \nfinds them. \n \n6. \nClose File/Windows Explorer."
+  },
+  {
+    "chunk_id": "c8608d00-6497-4217-a891-5f170bb5e2c5",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "21",
+    "chunk_index": "20",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 16 \nmaxDNA \n \nValmet Inc \n \n \n8 Installing the SEP Manager on Security Server \n \nBefore you begin, see Appendix E, \u201cDocumenting Important Information.\u201d  Write down the \ninformation, and then use that information when called for in subsequent sections of this procedure. \n8.1 Installation \n  \nAt the Security Server designated as the Manager: \n \n1. \nLog in as Administrator. \n \n2. \nInsert the SEP 14 DVD. Use only the Valmet qualified SEP software version (DVD 049303 \nRev xx). DVD supplied directly from Symantec should not be used. Start File explorer and \nbrowse the DVD. Click \u201cSetup.exe\u201d to initiate the program.  On the screen, you will see the \nSEP window. The first window looks like this: \n \n \n \nSelect \u201cInstall Symantec Endpoint Protection Manager\u201d."
+  },
+  {
+    "chunk_id": "9a4a7bea-89f3-43fa-881a-44b541d5da17",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "22",
+    "chunk_index": "21",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 17 \nmaxDNA \n \nValmet Inc \n \n \n3. \nClick \u201cNext >\u201d to begin installation.  \n \n \n \n4. \nClick \u201cI accept the terms of the license agreement\u201d, then click \u201cNext >\u201d."
+  },
+  {
+    "chunk_id": "a5adda78-f37b-4d51-af82-f0fcde0114f2",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "23",
+    "chunk_index": "22",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 18 \nmaxDNA \n \nValmet Inc \n \n \n \n5. \nClick \u201cNext >\u201d to accept the destination folder. \n \n \n \n6. \nClick \u201cInstall\u201d to begin installation."
+  },
+  {
+    "chunk_id": "559dd6b5-1919-4708-a4ad-636707956589",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "24",
+    "chunk_index": "23",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 19 \nmaxDNA \n \nValmet Inc \n \n \n7. \nThe next window is labeled \u201cInstalling Symantec Endpoint Protection Manager\u201d.  It takes a \nwhile to install. A few popup windows may appear temporarily. \n \n \n \n8. \nAt this point, the installation is complete. Click \u201cNext >\u201d to continue with configuration."
+  },
+  {
+    "chunk_id": "dbd93ccb-cdb7-4cae-a79d-92782c26ccf1",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "25",
+    "chunk_index": "24",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 20 \nmaxDNA \n \nValmet Inc \n \n \n8.2 Configuration \n \n1. \nThe configuration wizard will start and will return to the window below, with \u201cConfigure the \nmanagement server\u201d in bold type. Click \u201cNext >\u201d."
+  },
+  {
+    "chunk_id": "d802000a-a6e7-4645-bb10-41598708f9ab",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "26",
+    "chunk_index": "25",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 21 \nmaxDNA \n \nValmet Inc \n \n \n2. \nLeave \u201cDefault configuration\u2026\u201d checked. Leave \u201cRecovery Configuration\u201d unchecked.  Click \n\u201cNext >\u201d. \n \n \n \n3. \nYou must provide a password (the one you created in Appendix E) and an email address, \neven if the email address is fake (schmoe@schmoe.com). Click \u201cNext >\u201d."
+  },
+  {
+    "chunk_id": "fcf60f23-fc8f-4866-a272-53b0900c6e8a",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "27",
+    "chunk_index": "26",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 22 \nmaxDNA \n \nValmet Inc \n \n \n4. \nYou will see a window with \u201cThe management server uses these settings\u2026\u201d Leave that \nblank. When you are asked about sending a test email, click \u201cNo\u201d. Click \u201cNext >\u201d."
+  },
+  {
+    "chunk_id": "c111394f-9fc9-4fe1-b8e0-bde83081948c",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "28",
+    "chunk_index": "27",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 23 \nmaxDNA \n \nValmet Inc \n \n \n \n \n5. \nUncheck \u201cRun Live Update during installation\u201d. Click \u201cNext >\u201d. \n \n \n \n6. \nYou will be asked about Data Collection. Uncheck \u201cSend anonymous data\u2026\u201d. Click \u201cNext \n>\u201d."
+  },
+  {
+    "chunk_id": "05414e12-af97-4125-875e-afcece1ffbd5",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "29",
+    "chunk_index": "28",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 24 \nmaxDNA \n \nValmet Inc \n \n \n \n \n7. \nThe next step includes the message, \u201cThe database is being created and initialized.\u201d This \nstep will take a long time (tens of minutes). \n \n \n \n8. \nThe Management Server Configuration Wizard is completed.  Check \u201cLaunch the Symantec \nEndpoint Protection Manager\u201d. Click \u201cFinish\u201d. \n \n9. \nThis completes the installation of the Symantec Endpoint Protection Manager. Remove the \nDVD. Symantec Endpoint Protection Manager will start since you checked this option in the \nabove step. Go to the next section."
+  },
+  {
+    "chunk_id": "09f02346-7293-4bed-ab1d-4f1f0105f8d1",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "30",
+    "chunk_index": "29",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 25 \nmaxDNA \n \nValmet Inc \n \n \n9 Preparation of the SEP Manager \n \nAt the Security Server designated as the Manager, you will see the following logon window: \n \n \n \n9.1 Activating License \nOpen File/Windows Explorer, and insert your media containing the license file (xxxxxx.slf). Copy \nthe xxxxxx.slf file to c:\\Program Files (x86)\\Symantec.  Eject the removable media and close the \nFile/Windows Explorer.  \n \n1. \nLog in to SEPM with the \u201cadmin\u201d user name and the password that you created and \ndocumented in Appendix E."
+  },
+  {
+    "chunk_id": "2a4ec5f5-ed98-491a-b937-ebee81b5b5a9",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "31",
+    "chunk_index": "30",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 26 \nmaxDNA \n \nValmet Inc \n \n \nYou will see the following popup window:"
+  },
+  {
+    "chunk_id": "6f8c57c2-f8bd-4eb1-b605-cf63f937592d",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "32",
+    "chunk_index": "31",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 27 \nmaxDNA \n \nValmet Inc \n \n \n2. \nUnder \u201cRequired Tasks\u201d, click on \u201cActivate your product.\u201d The license activation dialog will \nappear. You cannot use the option, \u201cI have a serial number\u201d. You must use the SLF file that \nyou downloaded from Symantec. Select \u201cI have a Symantec License file (.slf)\u201d. Click \u201cNext \n>\u201d to continue. \n \n \n \n3. \nClick \u201cNext >\u201d in the window shown above. Click on \u201cAdd File\u201d."
+  },
+  {
+    "chunk_id": "d7122631-022f-466f-918d-601dda8b26b4",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "33",
+    "chunk_index": "32",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 28 \nmaxDNA \n \nValmet Inc \n \n \n4. \nFrom the Symantec \u201cOpen\u201d window, navigate to the xxxxxx.slf file at c:\\Program Files \n(x86)\\Symantec, select it, and click \u201cOpen\u201d.  \n \n \n \n5. \nThe file is now listed in the \u201cUpload a Symantec License file (.slf)\u201d window. Click \u201cNext >\u201d."
+  },
+  {
+    "chunk_id": "771fe56f-e747-403a-9574-7c3d8b3a6679",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "34",
+    "chunk_index": "33",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 29 \nmaxDNA \n \nValmet Inc \n \n \n6. \nYou will now see \u201cNew Serial Numbers\u201d, with your file listed. Click \u201cNext >\u201d. \n \n \n \n7. \nYou will now see \u201cLicense Activation\u201d with message that \u201c1 new license has been \nsuccessfully activated. Click \u201cFinish\u201d. \n \n \n \n8. \nYou will return to \u201cGetting Started\u201d wizard as per 1) above. Click \u201cClose\u201d."
+  },
+  {
+    "chunk_id": "b5b3ce3c-bb29-4fe4-a281-a6cdb84850c3",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "35",
+    "chunk_index": "34",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 30 \nmaxDNA \n \nValmet Inc \n \n \n9.2 Setting Client Install Feature Set \n \n1. \nFrom this \u201cAdmin\u201d tab, on the lower left, select \u201cInstall Packages.\u201d You will see the following \nwindow:"
+  },
+  {
+    "chunk_id": "8d39500f-33d4-4a91-bed1-932be58da1f3",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "36",
+    "chunk_index": "35",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 31 \nmaxDNA \n \nValmet Inc \n \n \n2. \nAt the upper left, click on \u201cClient Install Feature Set\u201d, and then click on \u201cAdd Client Install \nFeature Set\u201d in the middle on the left. \n \n \n \n3. \nIn the Name box, type in \u201cmaxDNA \u2013 Basic Protection\u201d and in the Description box, type \n\u201cmaxDNA Client Feature set\u201d (without the quotes). In the checkboxes below: \n \nCheck \u201cVirus, Spyware, and Basic Download Protection\u201d  \nCheck \u201cAdvanced Download Protection\u201d \n \nUncheck \u201cMicrosoft Outlook Scanner\u201d \nUncheck \u201cLotus Notes Scanner\u201d \nUncheck \u201cPOP3/SMTP Scanner\u201d \nCheck \u201cProactive Threat Protection\u201d \nCheck \u201cSONAR Protection\u201d \nUncheck \u201cApplication and Device Control\u201d \nCheck \u201cNetwork and Host Exploit Mitigation\u201d \nUncheck \u201cFirewall\u201d \nCheck \u201cIntrusion Prevention\u201d \nUncheck \u201cApplication Hardening\u201d \n \nClick \u201cOK\u201d to complete."
+  },
+  {
+    "chunk_id": "af7149fc-5ee1-478f-8615-95c1a097da76",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "37",
+    "chunk_index": "36",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 32 \nmaxDNA \n \nValmet Inc \n \n \n \n9.3 Site Properties Setup \n \n1. \nFrom this \u201cAdmin\u201d tab, on the lower left, select \u201cServers\u201d."
+  },
+  {
+    "chunk_id": "a4cf6f34-f14a-493b-aea0-ff5bbcf0bc4a",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "38",
+    "chunk_index": "37",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 33 \nmaxDNA \n \nValmet Inc \n \n \nYou will see the following window. Right click on \u201cLocal Site (My Site)\u201d, select the \u201cEdit Site \nProperties\u201d. Then Go to \u201cLiveUpdate\u201d tab."
+  },
+  {
+    "chunk_id": "fdaf81b1-23ce-48aa-96c0-b06a39917e80",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "39",
+    "chunk_index": "38",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 34 \nmaxDNA \n \nValmet Inc \n \n \n2. \nClick on \u201cEdit Source Server\u201d."
+  },
+  {
+    "chunk_id": "240b3cf3-3889-4fb7-80ee-39cee289d848",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "40",
+    "chunk_index": "39",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 35 \nmaxDNA \n \nValmet Inc \n \n \nSelect \u201cUse a specified internal LiveUpdate server\u201d. Click \u201cAdd\u201d. \n \n \n \n3. \nEnter server name as \u201cNoServer\u201d and URL as \u201chttp://NoServer\u201d. Click \u201cOK\u201d multiple times to \nclose this window and subsequent windows to return to the main window."
+  },
+  {
+    "chunk_id": "13dce77e-4d55-47cd-9e01-4dcd78e75841",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "41",
+    "chunk_index": "40",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 36 \nmaxDNA \n \nValmet Inc \n \n \n9.4 Setting up Client Policies \nIn the main Symantec Endpoint Protection Manager window, click on the \u201cClients\u201d tab (at the \nmiddle left). Select \u201cMy Company\u201d, which is a Group.  In the right pane below, \u201cMy Company\u201d, in \nthe middle, select the \u201cPolicies\u201d tab. \n9.4.1 Communication settings \n1. \nOn the right middle of the window, select \u201cCommunications\u201d under \u201cLocation-independent \nPolicies and Settings\u201d."
+  },
+  {
+    "chunk_id": "8ad5be05-17e6-4498-933a-d782d1d7e237",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "42",
+    "chunk_index": "41",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 37 \nmaxDNA \n \nValmet Inc \n \n \n2. \nUnder the \u201cDownload\u201d section, select \u201cPull Mode.\u201d Leave all other settings as shown. Click \non \u201cOK\u201d."
+  },
+  {
+    "chunk_id": "b4ebc3e6-11c9-455a-9b4d-cf8b8bc58bd0",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "43",
+    "chunk_index": "42",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 38 \nmaxDNA \n \nValmet Inc \n \n \n9.4.2 External communication Settings \n1. \nUnder \u201cLocation-independent Policies and Settings\u201d, select \u201cExternal Communications\u201d \nUncheck \u201cSend anonymous data\u2026\u201d \nUncheck \u201cSend client-identifiable data\u2026\u201d \nCheck \u201cAllow Insight lookups\u2026\u201d.   \nPay attention to the lock icon. Click it to change to lock mode \n.  This disables the client\u2019s \nability to change the option. Click \u201cPrivate Cloud\u201d tab."
+  },
+  {
+    "chunk_id": "28093e4b-99de-4ac2-8cce-60f9b8cd5894",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "44",
+    "chunk_index": "43",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 39 \nmaxDNA \n \nValmet Inc \n \n \n \n2. \nThe \u201cPrivate Cloud\u201d tab and other tabs are left at default as per below. Pay attention to the \nlock icon. Click it to change to lock mode \n.  This disables the client\u2019s ability to change \nthe option."
+  },
+  {
+    "chunk_id": "bc4a71c5-9b97-4363-973b-543a92a69cff",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "45",
+    "chunk_index": "44",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 40 \nmaxDNA \n \nValmet Inc"
+  },
+  {
+    "chunk_id": "cbb0cff2-9eb3-4f57-aa28-2ff0f7ea2399",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "46",
+    "chunk_index": "45",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 41 \nmaxDNA \n \nValmet Inc \n \n \n \n \nClick \u201cOK\u201d to continue."
+  },
+  {
+    "chunk_id": "65f2f08f-1162-46e6-a77a-1208449cd2c5",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "47",
+    "chunk_index": "46",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 42 \nmaxDNA \n \nValmet Inc \n \n \n9.4.3 Withdraw Firewall Policy \n1. \nFrom My Company Policies tab, go to \u201cLocation-Specific Policies\u201d under \u201cLocation-specific \nPolicies and Settings\u201d. \n \n2. \nFind \u201cFirewall policy [shared]\u201d. Click on \u201cTasks\u201d on the right.  Under \u201cTasks\u201d, click on \n\u201cWithdraw Policy.\u201d  \n \n \n \n3. \nYou will be asked for confirmation. Answer \u201cYes\u201d. The Firewall Policy will be deleted from \nthe list. \n \n \n9.4.4 Withdraw Application and Device Policy \n \n1. \nFind \u201cApplication and Device Control policy [shared]\u201d under \u201cLocation-specific Policies and \nSettings\u201d -> \u201cLocation-Specific Policies\u201d. Click on \u201cTasks\u201d. Click on \u201cWithdraw Policy\u201d and \nclick \u201cYes\u201d to confirm. The policy will be deleted."
+  },
+  {
+    "chunk_id": "8aa4bfa5-3a25-4a03-9850-1fc4eee5715d",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "48",
+    "chunk_index": "47",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 43 \nmaxDNA \n \nValmet Inc \n \n \n9.4.5 Withdraw Memory Exploit Mitigation Policy \n \n1. \nFind \u201cMemory Exploit Mitigation policy [shared]\u201d under \u201cLocation-specific Policies and \nSettings\u201d -> \u201cLocation-Specific Policies\u201d. Click on \u201cTasks\u201d. Click on \u201cWithdraw Policy\u201d and \nclick \u201cYes\u201d to confirm. The policy will be deleted. \n9.4.6 Withdraw Integrations Policy \n \n1. \nFind \u201cIntegrations policy [shared]\u201d under \u201cLocation-specific Policies and Settings\u201d -> \n\u201cLocation-Specific Policies\u201d. Click on \u201cTasks\u201d. Click on \u201cWithdraw Policy\u201d and click \u201cYes\u201d to \nconfirm. The policy will be deleted. \n \nYou will keep the four policies: \u201cVirus and Spyware Protection\u201d, \u201cIntrusion Prevention\u201d, \n\u201cLiveUpdate Settings\u201d, and \u201cExceptions\u201d. \n9.4.7 Exceptions Policy setup \n \n1. \nNext, click on \u201cExceptions Policy [shared]\u201d under \u201cLocation-specific Policies and Settings\u201d -> \n\u201cLocation-Specific Policies\u201d.  A popup will come up, \u201cEdit Policy\u201d, comes up. Click on \u201cEdit \nShared\u201d."
+  },
+  {
+    "chunk_id": "5f521f0b-46c3-4931-aa23-db9e0329a7c2",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "49",
+    "chunk_index": "48",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 44 \nmaxDNA \n \nValmet Inc \n \n \n2. \nA new window, \u201cExceptions Policy\u201d, is displayed.  Select \u201cExceptions\u201d on the left. \n \n \n \n3. \nUnder Exceptions, click \u201cAdd \uf071\u201d. Select \u201cWindows Exceptions \uf075\u201d. Click on Extensions. \n \nFor each file extension, click in the text box to the left of \u201cAdd\u201d. Enter an extension as 2 or 3 \ncharacters, then click \u201cAdd\u201d.  The extensions to be added are: \n \n \n\uf0b7 \n4E \n\uf0b7 \n4F \n \n\uf0b7 \nDPUMR \n \n\uf0b7 \nACNMR \n \n\uf0b7 \nmxs \n \n\uf0b7 \nmn \n \n\uf0b7 \nmxo \n \n\uf0b7 \nevt \n \n\uf0b7 \nhdf \n \n\uf0b7 \nhed \n \n\uf0b7 \nhrf \n \nClick on \u201cOK\u201d to complete."
+  },
+  {
+    "chunk_id": "208f5653-024e-41d2-9188-cee52458141c",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "50",
+    "chunk_index": "49",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 45 \nmaxDNA \n \nValmet Inc"
+  },
+  {
+    "chunk_id": "c0d97ff7-f04b-4432-8f51-ce7940eb8412",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "51",
+    "chunk_index": "50",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 46 \nmaxDNA \n \nValmet Inc \n \n \n4. \nOn the \u201cClient Restrictions\u201d tab, uncheck all options. \n \n \n \n5. \nNext, click on \u201cOK\u201d to close the Exceptions Policy window.  \n9.4.8 Live Update Policy setup \n \n1. \nNext, click on \u201cLive Update Policy [shared]\u201d under \u201cLocation-specific Policies and Settings\u201d -\n> \u201cLocation-Specific Policies\u201d.  A popup will come up, click \u201cEdit Policy\u201d, comes up. Click on \n\u201cEdit Shared\u201d."
+  },
+  {
+    "chunk_id": "71814003-edfb-4e99-a916-b9a9ce76d199",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "52",
+    "chunk_index": "51",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 47 \nmaxDNA \n \nValmet Inc \n \n \n2. \nA new window, \u201cLive Update Policy\u201d, is displayed.  Uncheck \u201cUse a LiveUpdate server\u201d. \nCheck \u201cEnable third party content management\u201d under \u201cThird Party Management\u201d."
+  },
+  {
+    "chunk_id": "fecb9d70-d5e5-40ee-bb84-f4e729b67bda",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "53",
+    "chunk_index": "52",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 48 \nmaxDNA \n \nValmet Inc \n \n \n3. \nSetting for other tabs of \u201cLive Update Policy\u201d are as per below. These setting either cannot \nbe changed due to earlier setting or are default setup. Settings under Mac and Linux are \nignored."
+  },
+  {
+    "chunk_id": "16fa5303-f3be-415c-a100-022f3a47817b",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "54",
+    "chunk_index": "53",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 49 \nmaxDNA \n \nValmet Inc \n \n \nReview other tabs as per below pictures, then click \u201cOK\u201d to continue. \n \n \n9.4.9 Intrusion Prevention Policy Setup \n \n1. \nThere are no changes to this policy as default setups are acceptable. \n9.4.10 Virus and Spyware Policy Setup \n \n1. \nNext, click on \u201cVirus and Spyware Protection Policy - Balanced [shared]\u201d under \u201cLocation-\nspecific Policies and Settings\u201d -> \u201cLocation-Specific Policies\u201d.  A popup will come up, click \n\u201cEdit Policy\u201d, comes up. Click on \u201cEdit Shared\u201d."
+  },
+  {
+    "chunk_id": "274dbb44-0638-4502-bf1c-4002cd21827f",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "55",
+    "chunk_index": "54",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 50 \nmaxDNA \n \nValmet Inc \n \n \n2. A new window, \u201cVirus and Spyware Protection Policy\u201d, is displayed. Select \u201cDaily \nScheduled Scan\u201d under \u201cAdministrator-Defined Scans\u201d and click \u201cEdit\u201d."
+  },
+  {
+    "chunk_id": "9bb8da63-e9a4-4468-a1ae-5a3ff9c71b1e",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "56",
+    "chunk_index": "55",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 51 \nmaxDNA \n \nValmet Inc \n \n \n3. The following windows will appear. Uncheck \u201cEnable Insight Lookup\u201d under \u201cInsight \nLookup\u201d. Rest of the setup is default."
+  },
+  {
+    "chunk_id": "893920dd-2158-4d9a-bfd5-cebe3e49179c",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "57",
+    "chunk_index": "56",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 52 \nmaxDNA \n \nValmet Inc \n \n \n4. Setting for other tabs of \u201cEdit Scheduled Scan\u201d are as per below. These setting are mostly \nas per default setup. Click \u201cOK\u201d to continue."
+  },
+  {
+    "chunk_id": "2fabbb72-6b1e-421f-8bac-f2454f795004",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "58",
+    "chunk_index": "57",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 53 \nmaxDNA \n \nValmet Inc"
+  },
+  {
+    "chunk_id": "bc80a783-d361-4b7a-97c9-49509bb53228",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "59",
+    "chunk_index": "58",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 54 \nmaxDNA \n \nValmet Inc \n \n \nCheck \u201cDisplay a notification message on the infected computer\u201d. Click \u201cOk\u201d to return to \n\u201cAdministrator-Defined Scans\u201d. \n \n \n \n5. Under \u201cAdministrator-Defined Scans\u201d, click \u201cEdit\u201d next to \u201cAdministrator On-demand scan \nsettings:\u201d. Setup is same as above step."
+  },
+  {
+    "chunk_id": "ca9b3cf2-1c79-4929-bb44-67e6465086ff",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "60",
+    "chunk_index": "59",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 55 \nmaxDNA \n \nValmet Inc \n \n \n \n6. Go to \u201cAdvanced\u201d tab under \u201cAdministrator-Defined Scans\u201d. Setup as per default below."
+  },
+  {
+    "chunk_id": "a2e1dc59-9978-4ff9-91a7-1a6fa00a8b1d",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "61",
+    "chunk_index": "60",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 56 \nmaxDNA \n \nValmet Inc \n \n \n \n7. Click on \u201cAuto-Protect\u201d under \u201cProtection Technology\u201d.  Setup various tabs and sub-\nwindows as per below. These are mostly default setup.  \nPay attention to \nicon to disable the client\u2019s ability to change the option. This should be \ndone for all types of \u201cDetection\u201d under \u201cActions\u201d tab."
+  },
+  {
+    "chunk_id": "0cba96aa-e4ec-41e0-b8d6-0f3d181a9a26",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "62",
+    "chunk_index": "61",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 57 \nmaxDNA \n \nValmet Inc \n \n \nClick \u201cAdvanced Scanning and Monitoring\u201d and setup as per below picture. Then click \n\u201cNetwork Settings\u201d and setup as per below picture."
+  },
+  {
+    "chunk_id": "6ba6a176-a6cb-4f73-a673-95acd761c51f",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "63",
+    "chunk_index": "62",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 58 \nmaxDNA \n \nValmet Inc"
+  },
+  {
+    "chunk_id": "394322b4-0259-4b45-a9c8-145a93bb46a7",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "64",
+    "chunk_index": "63",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 59 \nmaxDNA \n \nValmet Inc"
+  },
+  {
+    "chunk_id": "540cbbf5-01fd-4b2c-88b8-5d09f7191133",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "65",
+    "chunk_index": "64",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 60 \nmaxDNA \n \nValmet Inc"
+  },
+  {
+    "chunk_id": "772fd260-9af6-4329-b623-14b69a4f00a9",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "66",
+    "chunk_index": "65",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 61 \nmaxDNA \n \nValmet Inc"
+  },
+  {
+    "chunk_id": "e468582e-aae0-44ac-87aa-cb040f5cc9a2",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "67",
+    "chunk_index": "66",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 62 \nmaxDNA \n \nValmet Inc \n \n \n8. Click on \u201cDownload Protect\u201d under \u201cProtection Technology\u201d.  Uncheck \u201cEnable Download \nInsight\u2026..\u201d. Other setup various tabs and sub-windows as per below. These are mostly \ndefault setup.  \nPay attention to \nicon to disable the client\u2019s ability to change the option."
+  },
+  {
+    "chunk_id": "8a8af89c-cce9-43b5-a407-355c1a86668f",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "68",
+    "chunk_index": "67",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 63 \nmaxDNA \n \nValmet Inc"
+  },
+  {
+    "chunk_id": "4678b47d-fd69-44f1-bc2c-e9a6238c3333",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "69",
+    "chunk_index": "68",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 64 \nmaxDNA \n \nValmet Inc"
+  },
+  {
+    "chunk_id": "da08ddb3-730a-4ba1-b952-bc26e73f7c7b",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "70",
+    "chunk_index": "69",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 65 \nmaxDNA \n \nValmet Inc \n \n \n9. Click on \u201cSONAR\u201d under \u201cProtection Technology\u201d.  These are mostly default setup.  \nPay attention to \nicon to disable the client\u2019s ability to change the option.  \n \n \n \n10. Click on \u201cEarly Launch Anti-Malware Driver\u201d under \u201cProtection Technology\u201d.  These are \nmostly default setup.  \nPay attention to \nicon to disable the client\u2019s ability to change the option."
+  },
+  {
+    "chunk_id": "c44c0c31-d772-4649-b522-57aec3e77f17",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "71",
+    "chunk_index": "70",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 66 \nmaxDNA \n \nValmet Inc \n \n \n \n11. The \u201cEmail Scans:\u201d setups are mostly default setup. Only change lock icon to \n to \ndisable the option for client."
+  },
+  {
+    "chunk_id": "72975ebc-df53-436c-9650-d7a7af29e969",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "72",
+    "chunk_index": "71",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 67 \nmaxDNA \n \nValmet Inc \n \n \n12. The \u201cAdvanced Options:\u201d setups are mostly as per default setup. Only change lock icon to \n to disable the option for client. On the \u201cMiscellaneous\u201d tab, change \u201cWarn after\u201d to 30 \ndays and \u201cInternet Browser Protection\u201d to about:blank."
+  },
+  {
+    "chunk_id": "7b02c486-9283-4a1c-b3fd-dc1d660cef1a",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "73",
+    "chunk_index": "72",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 68 \nmaxDNA \n \nValmet Inc \n \n \nOn the \u201cNotifications\u201d tab, change \u201cDays before a warning appears in Symantec Endpoint \nProtection\u201d to 40 days under \u201cWhen definitions are outdated\u201d. Click \u201cOK\u201d to continue. \n \n \n \nAll the policies that you just set up will be inherited by all Groups defined as subgroups of \n\u201cMy Company\u201d."
+  },
+  {
+    "chunk_id": "689bccf5-6051-42fe-ba36-b1d6d8ce9252",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "74",
+    "chunk_index": "73",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 69 \nmaxDNA \n \nValmet Inc \n \n \n9.4.11 Creating maxDNA Group \n \n1. \nOn the left in the main window, right-click on the group \u201cMy Company\u201d. Select \u201cAdd a \ngroup\u201d. For the Group Name, enter \u201cmaxDNA Clients\u201d, but without the quotes. \n \n \n \nThis completes the preparation of Symantec Endpoint Protection Manager. The next step is to \ninstall clients. \nThere are two methods to install Symantec Endpoint Protection clients: \n\uf0b7 \nNext section explains how to install a client by remote push through network. At the \nbeginning of the section Client Installation, you can proceed to step 3; the first two steps are \nlisted there because you might want to go back to install more clients after SEPM is already \nset up.  \n\uf0b7 \nAlso note that the procedure outlined in the earlier section \u201cUpgrading SEP Clients\u201d should \npreferably be used to install clients. The procedure explains how to export a client install \npackage. The exported package can be used to install clients."
+  },
+  {
+    "chunk_id": "278f1d4b-1b1b-4e99-bdec-ad446dab07e8",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "75",
+    "chunk_index": "74",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 70 \nmaxDNA \n \nValmet Inc \n \n \n10 Client Installation via Network Remote Push \n \nNOTES:  \n\uf0b7 \nThe procedure outlined in the earlier section \u201cUpgrading SEP Clients\u201d should preferably be \nused to install new clients.  \n\uf0b7 \nBefore starting with this procedure, you must log in as administrator on any Clients that are \nabout to be installed, regardless of operating system. If you do not do this, installation of \nthose Clients will not be successful, and certain SEP features will not work correctly. \n \nAt each maxSTATION Client station only: run StartupConfig (<Start> <All Programs> \n<maxAdministrator Tools> <StartupConfig>). Uncheck the \u201cCore SBP Functions\u201d Run as Service \ncheck box save the file. Navigate to c:\\mcs\\sbp\\ServicesStop.exe, and double-click on it. These \nactions will stop maxSTATION functions from running as you reboot and log in as Administrator to \ncomplete the installation. \n \nAt the Security Server designated as the Manager: \n \n1. \nLog in as Administrator. \n \n2. \nGo to <Start> <All Programs> <Symantec Endpoint Manager> <Symantec Endpoint \nManager>. Log in to SEPM with the \u201cadmin\u201d user name and the password that you created \nand documented in Appendix E. Then click on the tab on the left, \u201cClients\u201d. \n \n3. \nClick on the \u201cClients\u201d tab under the words, \u201cMy Company\u201d. Below is the view you will \nsee."
+  },
+  {
+    "chunk_id": "8fd1148e-e2bb-49af-846f-817236ad3734",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "76",
+    "chunk_index": "75",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 71 \nmaxDNA \n \nValmet Inc"
+  },
+  {
+    "chunk_id": "da5482d6-d4e2-418c-b0f9-91eb747d9bdb",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "77",
+    "chunk_index": "76",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 72 \nmaxDNA \n \nValmet Inc \n \n \n4. \nClick on the \u201cmaxDNA Clients\u201d group on the left. On the lower left, click on \u201cInstall a client\u201d. \nYou will see the following window."
+  },
+  {
+    "chunk_id": "7ffb3007-3498-4082-9556-735cbfa32bd0",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "78",
+    "chunk_index": "77",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 73 \nmaxDNA \n \nValmet Inc \n \n \n5. \n\u201cNew Package Deployment\u201d is already selected. Click \u201cNext >\u201d. \n \n \n \n6. \nIn this window, \n \nthe \u201cInstall Packages:\u201d selection does not need to be changed; SEPM will automatically \nselect the correct package. \n \nThe \u201cInstall Feature Sets:\u201d selection must be changed to \u201cmaxDNA \u2013 Basic Protection\u201d, the \nset that you created in the section Installing the SEP Manager on Security Server. \n \nThe \u201cInstall Settings:\u201d selection remains at \u201cDefault Standard client installation settings for \nWindows\u201d. \n \nUnder \u201cContent Options:\u201d check \u201dInclude virus definitions in the client installation package\u201d."
+  },
+  {
+    "chunk_id": "103362d6-457f-4134-9e37-a4bda49d0627",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "79",
+    "chunk_index": "78",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 74 \nmaxDNA \n \nValmet Inc \n \n \n7. \nThe next window appears.  If it is not already selected, select \u201cRemote Push\u201d and click \n\u201cNext >\u201d."
+  },
+  {
+    "chunk_id": "3e5aa143-6846-4ca1-8895-824021b4896d",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "80",
+    "chunk_index": "79",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 75 \nmaxDNA \n \nValmet Inc \n \n \n8. \nNow you will need to select the computer(s) to which you will deploy SEP. The Computer \nSelection window shows a Browse Network window.  Expand Microsoft Windows Network \nto reach your Workgroup, to show a list of clients including all the clients within the \nWorkgroup.  The list is built by Windows Networking. \n \n \n \n9. \nUse the CTRL key to select each client, including the Manager computer itself. When all the \ncomputers that you intend to deploy have been selected, push the \u201c>>\u201d button. \n \n10. Experience has shown that not all the client stations may show up in the client list in the left \npane, due to a bug either in Windows or in Symantec Manager.  If you know that a client is \nmissing from the list, you can search for it individually. To do this, press the \u201cSearch \nNetwork\u201d button. Initially, no computers will be listed. \n \n11. Click the \u201cFind Computers\u201d button. The \u201cFind Computers\u201d window will appear."
+  },
+  {
+    "chunk_id": "c3b9c36d-6577-4e82-becf-8c0ccc704863",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "81",
+    "chunk_index": "80",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 76 \nmaxDNA \n \nValmet Inc \n \n \n12. The window can be used one of two ways. Either you can enter an address range, such as \n172.16.160.1 to 172.16.160.20, representing the IP addresses of the client computers; or \nyou can enter the name of the client computer that you are attempting to reach. The IP \naddress range can be used to force Symantec to use whichever network (maxNET \u2018A\u2019, \nmaxNET \u2018B\u2019, or a third network if you have one installed) you wish to use for Symantec \ntraffic alone."
+  },
+  {
+    "chunk_id": "5504670c-9715-4fc3-bc6e-455e24964938",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "82",
+    "chunk_index": "81",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 77 \nmaxDNA \n \nValmet Inc \n \n \n13. Below is an example. There is a client, \u201cENG_2\u201d, at address 172.16.160.100.  Pushing \u201cOK\u201d \nstarts the search.  Searching can take a long time; thus, it is a good idea to limit the range \nof addresses to search."
+  },
+  {
+    "chunk_id": "933947ab-939f-438b-a55e-9c720a79705a",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "83",
+    "chunk_index": "82",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 78 \nmaxDNA \n \nValmet Inc \n \n \n14. When ENG_2 is found, the \u201cComputer Selection\u201d screen now looks like the following: \n \n \n \n \n15. After you have selected the computer(s) that will be deployed using \u201c>>\u201d button, click \u201cNext \n>\u201d."
+  },
+  {
+    "chunk_id": "638e2119-b6e0-4837-86d8-7ff1f6b27342",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "84",
+    "chunk_index": "83",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 79 \nmaxDNA \n \nValmet Inc \n \n \n16. The Credentials popup will appear.   \n \n \n \n \n17. Enter the Administrator password that is used by all your clients, then press \u201cOK\u201d.  If any \ncomputer cannot be reached, push \u201cCANCEL\u201d, and keep going.  As each computer is \ncontacted and credentialed, it will be added to the list, and its Operating System type, either \n32-bit or 64-bit, will be shown."
+  },
+  {
+    "chunk_id": "4c7f384b-c379-441f-9b9c-88c8bb4c206c",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "85",
+    "chunk_index": "84",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 80 \nmaxDNA \n \nValmet Inc \n \n \n18. Click \u201cNext >\u201d to initiate install to all the Clients on the list. You may be asked for \nconfirmation that you want to send client software to the list.  Click \u201cSend\u201d. \n \n19. The progress for each Client will be shown.  The following window summarizes all the Client \ninstalls. \n \n \n \n \n20. After all the Clients have been deployed, you can click \u201cNext >\u201d. You will see the message, \n\u201cClient Deployment Wizard Complete\u201d. Click \u201cFinish\u201d. \n \n21. Check the screen of each Client computer to which you deployed SEP.  You may (not \nconsistently) see the Live Update Status appear.  Click \u201cClose\u201d to complete the installation \nat each Client. \n \nOnce installation has been initiated at a client, it can take minutes to reach completion.  You \ncan expect that, upon completion of the installation, you will see a notice that the anti-virus \ndefinition files are out of date.  Just click \u201cClose\u201d.  You will be updating them later. You can \nexpect to see the SEP shield in the System Tray. \n \nThe following window may (again, it is not consistent) appear only on the SEP Manager, \nafter SEP is installed in the Manager. \n \n \n \n22. Exit from the SEP Manager (log off, then press \u201cExit\u201d).  If the SEP Client had been installed \nin the Manager station, command the Manager station to \u201cRestart Now\u201d. After restart, log in \nas Administrator again. \n \n23. Restart each Client, then log in as Administrator again."
+  },
+  {
+    "chunk_id": "b599c197-c441-4659-af9b-beb26aeaf4a5",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "86",
+    "chunk_index": "85",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 81 \nmaxDNA \n \nValmet Inc \n \n \n24. For the Manager and all Clients, if you edited StartupConfig to disable services, return to it. \nRe-check the box for \u201cCore SBP Functions\u201d Run as Service. Save the file. \n \n25. Restart the Manager (if needed \u2013 because you installed the client package to it) and all \nClients to which you installed."
+  },
+  {
+    "chunk_id": "07dc2a78-34c2-4487-b5c0-ed941bae6d6f",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "87",
+    "chunk_index": "86",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 82 \nmaxDNA \n \nValmet Inc \n \n \n11 Enabling the Symantec Shield \n \nSometimes for the Windows 7 Clients only, the Symantec Shield does not automatically appear on \nthe System Tray for users that can access the Desktop. This procedure may be followed to enable \nSymantec shield.    \n \nFor each user (usually just those users that are members of the Administrators group or the \nEngineers group), perform the following steps. \n \n1. \nOn the System Tray, click on the (\uf070) symbol.  This will call up a window showing all the \nhidden icons, of which one will be the Symantec shield.  \n \n2. \nBelow the icons, you will see the entry, \u201cCustomized\u201d. Select that. \n \n \n \n3. \nIn the list (shown above) that appears in the window, find \u201cSymantec Service Framework\u201d, \nand use the pull down to select the entry \u201cShow icon and notifications\u201d. \n \n4. \nClick \u201cOK\u201d. The shield will now appear on the System Tray. \n \nThis section is completed once you have done this for each Desktop-enabled user for each \nWindows 7 client station."
+  },
+  {
+    "chunk_id": "cdcda1d6-6721-4af8-b80d-57f9971e2ff8",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "88",
+    "chunk_index": "87",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 83 \nmaxDNA \n \nValmet Inc \n \n \n12 Updating the Virus Definition files \n \nNOTE: If you have purchased the CAA (Customer Advantage Agreement) Cyber Security option, \nthe virus definition files are provided on the monthly Cyber Security Update media. \n \nAs was previously discussed, since a Security Server may not be connected to the Internet, there \nis no way to use Live Update to get the latest virus definition files.  Instead, you will use the \nIntelligent Updater to get the latest virus definition files.  The easiest way to perform this step is to \nuse an Internet-connected computer to download the packed file; store the file on a media; and \nthen load the file from the media on to the Manager.   \n \nAt the computer with Internet access, perform the following steps.  In most of the steps, the result \nof the step will be to call up a new page. \n \n1. \nPoint your web browser to www.symantec.com. You will see the following page, or \nsomething similar (Symantec\u2019s opening page gets \u2018improved\u2019 just when you think that you \n\u2018know\u2019 it). The page will be obscured by a \u201cChoose your Destination\u201d popup with a large \u2018X\u2019 \nin the upper right corner. Close the popup. \n \n \n \n2. \nAt the top, hover over the \u201cSecurity Center\u201d area. A popup will appear. You will see \u201cVirus \nDefinitions and Security Updates.\u201d Select that option. \n \n3. \nThe \u201cVirus Definitions & Updates\u201d page will appear."
+  },
+  {
+    "chunk_id": "31917481-4c6e-4bfb-b0bc-00adb7b2a013",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "89",
+    "chunk_index": "88",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 84 \nmaxDNA \n \nValmet Inc \n \n \n \n \n4. \nThe \u201cSelect product\u201d default entry is \u201cSymantec Endpoint Protection 14\u201d.  Change the entry \nto that version if it is not already the default. \n \n5. \nSelect \u201cDownload: Definitions\u201d next to entry \u201cFile-Based Protection (Traditional Antivirus)\u201d.  \n \n6. \nThe \u201cSymantec Endpoint Protection\u201c page appears. Scroll down the page to the entry \nlabeled \u201cSymantec Endpoint Protection Manager Installations on Windows platforms\u201d. \nUnderneath that you will find the virus definition file. \n \n \n \n7. \nClick on the name of the file with the \u201cjdb\u201d suffix.  You want to save it to the computer.  \nWhen you click on Save, you will be shown a Save As dialog box.  Click on Save to initiate \nthe download and to store the file on the PC."
+  },
+  {
+    "chunk_id": "076d95e6-a619-4b04-9e7e-1d9db8d895a6",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "90",
+    "chunk_index": "89",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 85 \nmaxDNA \n \nValmet Inc \n \n \n8. \nGo back to the Virus definition page.  Select \u201cDownload: Definitions\u201d next to entry \u201cNetwork-\nBased Protection (IPS)\u201d. \n \n9. \nThe \u201cSymantec Endpoint Protection\u201c page appears. Scroll down the page to the entry \nlabeled \u201cSymantec Endpoint Protection 14 Manager Installations on Windows platforms\u201d. \nUnderneath that you will find the definition file. \n \n \n \n10. Click on the name of the file with the \u201cjdb\u201d suffix.  You want to save it to the computer.  \nWhen you click on Save, you will be shown a Save As dialog box.  Click on Save to initiate \nthe download and to store the file on the PC.   \n \n11. Go back to the Virus definition page. Select \u201cDownload: Definitions\u201d next to entry \u201cBehavior-\nBased Protection\u201d.  \n \n12. The \u201cSymantec Endpoint Protection\u201c page appears. Scroll down the page to the entry \nlabeled \u201cSymantec Endpoint Protection Manager Installations on Windows platforms\u201d. \nUnderneath that you will find the virus definition file. \n \n \n \n13. If the file that you just downloaded will be called (name).zip, you must manually rename the \nfile to use the suffix \u201c.jdb\u201d, because that is the correct suffix that will be recognized by the \nSEPM. \n \n14. At the PC, insert a removable media, copy the \u201c.jdb\u201d files to the media, and then remove the \nmedia from drive. \n \n15. At the Security Server that is the SEP Manager, you must log in as Administrator.   \n \n16. Insert the media into the SEP Manager. \n \n17. Copy the \u201c.jdb\u201d files one at a time to C:\\Program Files (x86)\\Symantec \n\\Symantec Endpoint Protection Manager\\data\\inbox\\content\\incoming."
+  },
+  {
+    "chunk_id": "2723e626-d148-4b80-a181-0dabc258ec99",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "91",
+    "chunk_index": "90",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 86 \nmaxDNA \n \nValmet Inc \n \n \n \n18. The SEPM will automatically discover the \u201c.jdb\u201d file and process it. A directory will appear. \nAfter the file has been processed, the directory and \u201c.jdb\u201d file will disappear. In case of any \nerror, a file with \u201c.err\u201d extension will appear. Repeat step 17) and 18) for all three definition \nfiles.  \n \nAfter successful processing, the definition will automatically be sent to all the clients that are \nmanaged by the SEPM. The entire process can take several minutes. \n \n19. Remove the media from the Security server.  Use Appendix F\u2019s form to document the date \nand the person who performed the update. Close out Windows Explorer."
+  },
+  {
+    "chunk_id": "4ebd265a-abb9-42d7-a752-05a63b765ab3",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "92",
+    "chunk_index": "91",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 87 \nmaxDNA \n \nValmet Inc \n \n \nAppendix A \u2013 Allowing Network Access Sharing \n \nFor SEP to be installed at the client stations using remote push through network, you must make a \nsecurity change to each client station.  Since this change is already performed during installation of \nmaxSTATION software, this change need be done only if you are installing SEP before you are \ninstalling maxSTATION software. \n \nAt each client station: \n \n1. \nLog on as Administrator. \n \n2. \nGo to <Start> <Control Panel> <Administrative Tools>. \n \n3. \nDouble-click on \u201cLocal Security Policy\u201d. \n \n4. \nUnder the \u201cLocal Policies\u201d section of the tree, select \u201cSecurity Options\u201d. \n \n5. \nScroll down to \u201cNetwork Access: Sharing and Security Model for local accounts\u201d. \n \n6. \nRight-click on that entry, then select Properties. \n \n7. \nBy default, the entry will be \u201cGuest only \u2013 local users authenticate as Guest\u201d.  Change the \nsetting to \u201cClassic \u2013 local users authenticate as themselves\u201d."
+  },
+  {
+    "chunk_id": "a8c046d0-c90c-4f7c-8ea2-49ce9d502e09",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "93",
+    "chunk_index": "92",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 88 \nmaxDNA \n \nValmet Inc \n \n \nAppendix B \u2013 Re-enabling Windows Features \n \nIf SEP clients are to be installed using remote push through network, the following steps may need \nto be performed on maxSTATIONs that have had the script based traditional Windows Hardening \nsteps - \u201cdisabling services\u201d and \u201cdisabling default shares\u201d.  SEP requires that, for installation, the \nRemote Registry Service and the (hidden) default shares must be enabled at the Manager station \nas well as any Client stations. \n \nThese features can be enabled via the following procedure. \n \nPerform the following steps at each maxSTATION: \n \n1. As user Administrator, navigate to <Control Panel> <Administrative Tools> <Services>. \nFind the service called \u201cRemote Registry\u201d. It should have been disabled.  Change it to \nAutomatic. \n \n2. As user Administrator, navigate to the MSWindows Hardening folder of the \u201cCyber Security\u201d \ndisk provided. The disk should be stored in a sleeve in the Site Security Log binder. \n \n3. In the folder, double-click on the file called \u201cEnable_Default_Shares.reg\u201d to install the \nRegistry fix. \n \nAfter the above steps are completed, the maxSTATION must be rebooted before the changes will \ntake effect. \n \nUpon completion of this entire installation procedure, the Remote Registry Service and default \nshares should be disabled again. Follow the instructions in the MS Windows Hardening document \nthat is appropriate for the maxSTATION\u2019s Operating System."
+  },
+  {
+    "chunk_id": "8fe38a00-b77e-46f6-9933-472be8cc4242",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "94",
+    "chunk_index": "93",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 89 \nmaxDNA \n \nValmet Inc \n \n \nAppendix C \u2013 Removal of Previously-installed Symantec Security \nSoftware \n \nThe following steps need to be performed ONLY if the client has any other Symantec security \nproduct currently installed in them.  This step is necessary to install SEP correctly. You must do \nthis to the Manager as well as all the Clients, regardless of the Operating System. \n \nObtain the ZIP file \u201cCleanWipe.zip\u201d. It can be found on the Valmet-supplied Symantec Endpoint \nProtection DVD at Tools\\CleanWipe. \n \n1. \nBe sure that auto-login is disabled on the computer; you must log in as Administrator each \ntime that CleanWipe wants to reboot, and you can\u2019t log in as another user first. \n \n2. \nLog in as Administrator. \n \n3. \nRun StartupConfig if it is a maxSTATION to disable all maxSTATION services from running \nwhile the removal of the Symantec software is underway.  You should also, before running \nthis package, stop all the maxSTATION services (run c:\\mcs\\sbp\\ServicesStop.exe). \n \n4. \nCopy the CleanWipe ZIP file to c:\\. \n \n5. \nOpen the file, and extract its contents to c:\\. When this is done, there will be a file called \n\u201cCleanWipe.exe\u201d and a folder called \u201capp\u201d in the root directory of C:\\. \n \n6. \nDouble-click on CleanWipeStub.exe.  This will start up the CleanWipe facility. \n \n7. \nEvery time you are asked a question, click on \u201cYes\u201d or \u201cOK\u201d, the defaults. \n \n8. \nCleanWipe will tell you that it needs to reboot the client twice.  Each time that this happens, \nyou should allow the reboot, and then log in as Administrator. \n \n9. \nAfter the second reboot, CleanWipe will tell you that it has completed.  The computer is now \nready for installing SEP."
+  },
+  {
+    "chunk_id": "da2b7003-3d33-4260-ba47-8d87e8a098bc",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "95",
+    "chunk_index": "94",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 90 \nmaxDNA \n \nValmet Inc \n \n \nAppendix D \u2013 Disaster Recovery  \nThis applies only to Symantec Endpoint Protection 14, and applies to both the Enterprise and Small \nBusiness Edition. \nHow to prepare for disaster recovery  \nTo perform disaster recovery, you must prepare for disaster recovery. You prepare for disaster \nrecovery by backing up the database, disaster recovery file, and (optionally) the IP address and \nhost name of the management server. As a best practice, you should store this data off-site at a \nsecure location. \nSteps to prepare for disaster recovery \nTask \nAdditional Information \nStep 1: Back up the database. \nBack up the database regularly, preferably weekly. The database \nbackup folder is saved to the following directory: \nC: \\Program Files (x86)\\Symantec\\Symantec Endpoint Protection \nManager\\data\\backup. \nThe backup file is called date_timestamp.zip.\nStep 2: Back up the disaster \nrecovery file. \nThe recovery file includes the encryption password, keystore files, \ndefault domain ID, certificate files, license files, and port numbers. \nAfter you install the management server, copy the compressed \nrecovery file to another computer. By default, the file is located in \nthe following directory: \nC:\\Program Files (x86)\\Symantec\\ Symantec Endpoint Protection \nManager\\Server Private Key Backup\\recovery_timestamp.zip \n\u25a0 The recovery file only stores the default domain ID; IDs for all \ndomains (including the default domain) are stored in the \ndatabase. If you have multiple domains and will be performing a \ndisaster recovery without a database backup, you must re-add \nadditional domains and their IDs after the SEPM is re-installed. \nSee step 3 for instructions on backing up additional domain IDs. \n\u25a0 If you update the self-signed certificate to a different certificate \ntype, the management server creates a new recovery file. \nBecause the recovery file has a timestamp, you can tell which file \nis the latest file. \nStep 3: Create text file \nBackup.txt. Save to this file the \nIf you have a catastrophic hardware failure, you must reinstall the \nmanagement server using the IP address and host name of the"
+  },
+  {
+    "chunk_id": "41a63f5c-3347-422a-81e8-b3957306ed91",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "96",
+    "chunk_index": "95",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 91 \nmaxDNA \n \nValmet Inc \n \n \nIP address and host name of \nthe management server, and all \ndomain IDs beyond the default \ndomain. \noriginal management server. Add the IP address and host name \nto a text file that is called Backup.txt. If you have multiple domains \nand will be performing a disaster recovery without a database \nbackup, you must recreate additional domains and their IDs after \nthe SEPM is re-installed. Domain IDs may be found in the \nSEPM Admin view or in sylink.xml files.\nStep 4: Copy the files you \nbacked up in the previous steps \nto another computer.\nCopy the backed up files to a computer in a secure location. \nPerforming the disaster recovery  \nA disaster recovery requires you to sequentially complete the following procedures: \n1. \nIf you had a catastrophic hardware failure, restore the server hardware using the IP address \nand host name from Backup.txt (from Step 3 above). \n   \n2. \nReinstall Symantec Endpoint Protection Manager using a disaster recovery file (prepared in \nStep 2 above). When the Management Server Configuration Wizard runs, choose \"Custom \nconfiguration\" and \"Use a recovery file\".  \n   \n3. \nStop the following Services: Symantec Endpoint Protection Manager and Symantec \nEndpoint Protection Manager Webserver \n   \n4. \nRestore the database. \n \nNote that the recovery file should be used during the configuration of a new installation; if you use \nthe recovery file to re-configure an existing installation, the Manager certificate can be restored but \nthe existing default domain ID will not be changed unless you restore a database backup. In \naddition, if you choose to configure the Manager as a replication partner, the default domain ID in \nthe recovery file will be ignored and the Manager will use the domain ID(s) in the database of its \nreplication partner. \nIf you do not have a database backup to restore \nYou can perform a disaster recovery without a database backup, but the following points apply in \nthis case: \n\uf0b7 \nAll policies must be re-created, or imported from other backups i.e. exported policy files.  \n\uf0b7 \nClients will be able to communicate with the SEPM but will re-appear in the console only \nafter their next check-in.  \n\uf0b7 \nClients will reappear in the default group as they check in, unless you enable automatic \ncreation of client groups on the re-installed SEPM by adding \n\"scm.agent.groupcreation=true\" to the conf.properties file.  \n\uf0b7 \nIf you originally had multiple SEPM domains beyond the default domain, you must re-create \nthem using domain IDs from Backup.txt."
+  },
+  {
+    "chunk_id": "8d5002ae-7564-4598-b350-6aa87b263a9c",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "97",
+    "chunk_index": "96",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 92 \nmaxDNA \n \nValmet Inc \n \n \nAppendix E \u2013 Documenting Important Information \n \nWrite down the date of installation _____________________________. \n \nWrite down the name of the customer plant _______________________________. \n \nWrite down the Unit Number, if there is SEP Manager per Unit ____________________________. \n \nWrite down the name of the SEP Manager Server computer______________________________. \n(Only if it is not recorded at other section of Site Security Log Book) \n \nWrite down the Administrator login password for the Server_______________________________. \n(Only if it is not recorded at other section of Site Security Log Book) \n \nWrite down the Admin login password for the SEP Manager ______________________________. \n \nDon\u2019t forget the password rules: \n \na) Password should be at least 8 characters long. \n \nb) Password should contain alpha, numeric, and special characters (such as ! # $ % & / \\ < > ). \n \nc) Password should not spell any English word. \n \n \nPasswords formed from Passphrases are easier to remember.  You might substitute an \noccasional vowel with a special character. \n \nExample: \u201cMS287PMS&M\u201d is easier to remember as \u201cMy Server number 287 Protects My \nSystem and Me.\u201d"
+  },
+  {
+    "chunk_id": "a92976b1-8f5d-4767-95ae-185e32d3a619",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "98",
+    "chunk_index": "97",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 93 \nmaxDNA \n \nValmet Inc \n \n \nAppendix F \u2013 SEP Antivirus Definition Updates Performed \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________"
+  },
+  {
+    "chunk_id": "0145f975-c110-4a2d-9398-753f0be60fc4",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "99",
+    "chunk_index": "98",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 94 \nmaxDNA \n \nValmet Inc \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________"
+  },
+  {
+    "chunk_id": "51ad8ef0-14ac-456c-988d-7eef11abf863",
+    "document_id": "2",
+    "filename": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "page_number": "100",
+    "chunk_index": "99",
+    "text": "Symantec Endpoint Protection 14 \n \nPage 95 \nmaxDNA \n \nValmet Inc \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________ \n \n \nDate  ______________ \n \nName _______________________________"
+  }
+]

@@ -61,9 +61,11 @@ export function ChatMessage({ message, onCopy }: ChatMessageProps) {
               <LoadingDots />
             </div>
           ) : message.role === 'assistant' && message.content ? (
-            <ReactMarkdown remarkPlugins={[remarkGfm]} className="markdown prose prose-slate max-w-none dark:prose-invert">
-              {message.content}
-            </ReactMarkdown>
+            <div className="markdown prose prose-slate max-w-none dark:prose-invert">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {message.content}
+              </ReactMarkdown>
+            </div>
           ) : (
             <p className="whitespace-pre-wrap text-sm leading-7">{message.content}</p>
           )}
