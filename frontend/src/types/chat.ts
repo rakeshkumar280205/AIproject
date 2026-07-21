@@ -6,6 +6,8 @@ export interface SourceCitation {
   chunk_index: number
   text: string
   relevance_score: number
+  chunk_preview?: string
+  highlight_words?: string[]
   metadata: Record<string, string>
 }
 
@@ -21,6 +23,11 @@ export interface ChatResponse {
   sources: SourceCitation[]
   confidence_score: number
   response_time_seconds: number
+  retrieval_time_seconds?: number
+  prompt_build_time_seconds?: number
+  llm_generation_time_seconds?: number
+  total_request_time_seconds?: number
+  is_cached?: boolean
   model: string
 }
 
@@ -31,9 +38,15 @@ export interface ChatMessage {
   sources: SourceCitation[]
   confidenceScore?: number
   responseTimeSeconds?: number
+  retrievalTimeSeconds?: number
+  promptBuildTimeSeconds?: number
+  llmGenerationTimeSeconds?: number
+  totalRequestTimeSeconds?: number
+  isCached?: boolean
   model?: string
   isStreaming?: boolean
   createdAt: string
+  error?: string
 }
 
 export interface Conversation {

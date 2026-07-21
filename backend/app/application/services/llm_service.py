@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from typing import Any, Protocol
 
 from app.core.logging import get_logger
+from app.core.metrics import OLLAMA_ERRORS_TOTAL
 from app.domain.models.llm import LLMGenerationResponse, LLMStreamChunk
 from app.domain.services.llm_service import LLMService as LLMServiceProtocol
 
@@ -45,7 +46,8 @@ class OllamaLLMService(LLMServiceProtocol):
 
         try:
             response = self._call_complete(prompt=prompt, system_prompt=system_prompt)
-        except Exception:
+        except Exception as err:
+            OLLAMA_ERRORS_TOTAL.labels(error_type=type(err).__name__).inc()
             structured_logger.exception("llm_generation_failed")
             raise
 
@@ -83,12 +85,31 @@ class OllamaLLMService(LLMServiceProtocol):
                         metadata=self._build_metadata(system_prompt=system_prompt, mode="stream"),
                     )
                 )
-        except Exception:
+        except Exception as err:
+            OLLAMA_ERRORS_TOTAL.labels(error_type=type(err).__name__).inc()
             structured_logger.exception("llm_stream_failed")
             raise
 
         structured_logger.bind(chunk_count=len(chunks)).info("llm_stream_completed")
         return tuple(chunks)
+
+    def stream_tokens(self, prompt: str, system_prompt: str | None = None):
+        """Yield individual text tokens directly from Ollama streaming generator."""
+
+        self._validate_prompt(prompt)
+        structured_logger = self._logger.bind(model=self.model_name)
+        structured_logger.info("llm_stream_tokens_started")
+
+        try:
+            stream_result = self._call_stream_complete(prompt=prompt, system_prompt=system_prompt)
+            for raw_chunk in stream_result:
+                chunk_text = self._extract_stream_text(raw_chunk)
+                if chunk_text:
+                    yield chunk_text
+        except Exception as err:
+            OLLAMA_ERRORS_TOTAL.labels(error_type=type(err).__name__).inc()
+            structured_logger.exception("llm_stream_tokens_failed")
+            raise
 
     def _call_complete(self, prompt: str, system_prompt: str | None) -> Any:
         kwargs: dict[str, object] = {}

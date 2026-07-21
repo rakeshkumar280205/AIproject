@@ -1,0 +1,1907 @@
+[
+  {
+    "id": "eval-001",
+    "question": "What are the minimum RAM and processor requirements for the Symantec Endpoint Protection Manager?",
+    "expected_answer": "The Manager must have at least 4GB of RAM, a 2.5GHz processor minimum, and a DVD drive.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "4GB",
+      "RAM",
+      "2.5GHz",
+      "processor",
+      "DVD"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-002",
+    "question": "What are the minimum RAM and CPU requirements for client computers?",
+    "expected_answer": "The Clients need at least 512MB of RAM minimum and a CPU of at least 1.7GHz.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "512MB",
+      "RAM",
+      "1.7GHz",
+      "Clients"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-003",
+    "question": "Which version of Internet Explorer is required on the Manager when running Windows XP?",
+    "expected_answer": "The Manager must have Internet Explorer version 8 installed, which requires Windows XP Service Pack 3.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "Internet Explorer",
+      "8",
+      "IE8",
+      "Service Pack 3"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-004",
+    "question": "Why are underscores prohibited in the computer name of the SEP Manager?",
+    "expected_answer": "The published standard for TCP networking (RFC 952) states that only alphabetic, numeric, or hyphen characters are permitted in a host name.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "underscores",
+      "RFC 952",
+      "host name",
+      "hyphen"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-005",
+    "question": "Is a Security Download to DPU4Fs necessary after renaming a maxSTATION station?",
+    "expected_answer": "No, performing a Security Download to DPU4Fs is not necessary because the DPU4Fs use the IP address, not the station name, in the security list.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 3,
+    "expected_keywords": [
+      "DPU4Fs",
+      "Security Download",
+      "IP address",
+      "not necessary"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-006",
+    "question": "What operating systems are supported by the Symantec Endpoint Protection 12.1 package?",
+    "expected_answer": "The Manager and Clients can be maxSTATION Version 4.x on Windows XP or maxSTATION 6.x on Windows 7 x64 SP1. Windows 2000 is not supported.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "Windows XP",
+      "Windows 7",
+      "Version 4.x",
+      "Version 6.x",
+      "Windows 2000"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-007",
+    "question": "What is the grace period allowed after a Symantec license expires before the Manager stops functioning?",
+    "expected_answer": "After the license expiration date, a grace period of 30 days is given before the Manager no longer functions properly.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 7,
+    "expected_keywords": [
+      "grace period",
+      "30 days",
+      "expires",
+      "no longer function"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-008",
+    "question": "Why should the Manager role not be assigned to a 24x7 mission-critical station?",
+    "expected_answer": "During definition updates processing on Windows XP, maxTRANSPORT task may be intermittently disrupted for up to two minutes, leading to display striping and loss of SBP subscriptions.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 7,
+    "expected_keywords": [
+      "maxTRANSPORT",
+      "disruption",
+      "two minutes",
+      "striping",
+      "subscriptions"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-009",
+    "question": "Which maxSTATIONs are recommended candidates for assigning the Manager role?",
+    "expected_answer": "Recommended candidates include a non-24x7 station such as a secondary maxSTORIAN or a second engineering station.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 7,
+    "expected_keywords": [
+      "secondary maxSTORIAN",
+      "engineering station",
+      "candidate"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-010",
+    "question": "What configuration change must be made in StartupConfig prior to starting installation?",
+    "expected_answer": "Uncheck the entry 'Run As Service' next to 'Core SBP Functions' and save to prevent maxDNA services from starting during installation.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 8,
+    "expected_keywords": [
+      "Run As Service",
+      "Core SBP Functions",
+      "StartupConfig"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-011",
+    "question": "Which program should be run to shut down maxDNA services prior to installation?",
+    "expected_answer": "Navigate to c:\\MCS\\SBP\\ServicesStop.exe and double-click to shut down services.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 8,
+    "expected_keywords": [
+      "ServicesStop.exe",
+      "shut down",
+      "services"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-012",
+    "question": "In what order should maxDNA services be shut down on a backup pair of stations?",
+    "expected_answer": "Shut down services on the inactive member of the backup pair first, then shut down services on the active member.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 8,
+    "expected_keywords": [
+      "inactive member",
+      "active member",
+      "backup pair"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-013",
+    "question": "Why must automatic logon be disabled before installing SEP?",
+    "expected_answer": "If automatic logon is enabled and the computer reboots into another account like operator, the installation will not complete correctly.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 8,
+    "expected_keywords": [
+      "automatic logon",
+      "disable",
+      "Administrator",
+      "operator"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-014",
+    "question": "How do you enable the Administrator account on Windows 7 maxSTATIONs?",
+    "expected_answer": "Go to Control Panel > Administrative Tools > Computer Management > Local Users and Groups > Users, set Administrator account properties to enabled, and set the password.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 9,
+    "expected_keywords": [
+      "Administrator",
+      "Computer Management",
+      "enabled",
+      "Windows 7"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-015",
+    "question": "How do you turn on Network Discovery on Windows 7 maxSTATIONs?",
+    "expected_answer": "Open Windows Explorer, click Network, select 'Turn on network discovery and file sharing', and choose 'No, make the network that I am connected to be a private network'.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 9,
+    "expected_keywords": [
+      "Network Discovery",
+      "file sharing",
+      "private network"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-016",
+    "question": "Where do you register your Symantec license online if the Manager does not have Internet access?",
+    "expected_answer": "Download the license file from https://licensing.symantec.com using another internet-connected computer via My Symantec.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 4,
+    "expected_keywords": [
+      "licensing.symantec.com",
+      "My Symantec",
+      "download",
+      "license file"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-017",
+    "question": "What information must be submitted under New and Renewal Purchase on the Symantec licensing website?",
+    "expected_answer": "Enter your Serial Number shown on your Symantec license paperwork in the left-most column and press SUBMIT.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 5,
+    "expected_keywords": [
+      "Serial Number",
+      "SUBMIT",
+      "paperwork"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-018",
+    "question": "What file extension does the downloaded Symantec license key file have?",
+    "expected_answer": "The Symantec license file has the extension '.slf' (e.g., xxxxx.slf).",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 6,
+    "expected_keywords": [
+      ".slf",
+      "license key",
+      "download"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-019",
+    "question": "Where should the downloaded Symantec license file (.slf) be stored for transfer to the Manager?",
+    "expected_answer": "Store the downloaded .slf file on a USB thumb drive or CD-R to apply it during Manager configuration.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 6,
+    "expected_keywords": [
+      "USB thumb drive",
+      "CD-R",
+      ".slf",
+      "transfer"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-020",
+    "question": "When should license renewal purchase requests be initiated?",
+    "expected_answer": "Start the purchase request for license renewal about a month before the older license expires.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 7,
+    "expected_keywords": [
+      "month",
+      "renewal",
+      "proactive",
+      "expire"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-021",
+    "question": "Will a Manager accept an expired license file if re-installed after a hard drive failure?",
+    "expected_answer": "No, if the Manager hard drive fails, it will not accept an expired license file to operate; it requires a current, active license.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 7,
+    "expected_keywords": [
+      "expired license",
+      "re-installed",
+      "hard drive failure",
+      "current active"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-022",
+    "question": "What account type is required to sign in on the Symantec licensing portal?",
+    "expected_answer": "A SymAccount account is required to sign in to My Symantec.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 4,
+    "expected_keywords": [
+      "SymAccount",
+      "My Symantec",
+      "Sign in"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-023",
+    "question": "What is the recommended method to copy wks.ini when renaming the Manager station?",
+    "expected_answer": "Modify wks.ini with Notepad replacing underscores with hyphens, and copy the replacement wks.ini to every maxSTATION.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "wks.ini",
+      "Notepad",
+      "hyphen",
+      "copy"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-024",
+    "question": "Which maxSTATION configuration files may contain station name references that need updating after renaming?",
+    "expected_answer": "Files include StartupConfig, FileSync.ini, Mergealm.ini, EvtColl.ini, and LOGO.mn maxSCRIPTs.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "StartupConfig",
+      "FileSync.ini",
+      "Mergealm.ini",
+      "EvtColl.ini"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-025",
+    "question": "What graphic displays need updating after renaming a Manager maxSTATION?",
+    "expected_answer": "Graphic displays including Network Status display, Remote SBP display, and Alarm Summary pointing to the Manager.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 3,
+    "expected_keywords": [
+      "Network Status",
+      "Remote SBP",
+      "Alarm Summary"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-026",
+    "question": "What happens if a Manager station is configured with a default email address during setup?",
+    "expected_answer": "Provide a password and an email address (even a placeholder like schmoe@schmoe.com), and decline sending a test email.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 12,
+    "expected_keywords": [
+      "email address",
+      "placeholder",
+      "test email"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-027",
+    "question": "Why should Data Collection be unchecked during Manager server configuration?",
+    "expected_answer": "Uncheck Data Collection because the Manager in this application does not have Internet access.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 12,
+    "expected_keywords": [
+      "Data Collection",
+      "Internet access",
+      "Uncheck"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-028",
+    "question": "What installation option should be selected first when running setup.exe from the SEP DVD?",
+    "expected_answer": "Select 'Install Symantec Endpoint Protection' and then 'Install Symantec Endpoint Protection Manager'.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 10,
+    "expected_keywords": [
+      "Install Symantec Endpoint Protection Manager",
+      "setup.exe"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-029",
+    "question": "What configuration setting should be left checked during Management Server Configuration?",
+    "expected_answer": "Leave 'Default configuration' checked and 'Use a recovery file' unchecked.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 12,
+    "expected_keywords": [
+      "Default configuration",
+      "recovery file"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-030",
+    "question": "How are client computers installed with Symantec Endpoint Protection?",
+    "expected_answer": "Clients do not need a DVD drive because they are deployed and installed remotely from the Manager.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "Clients",
+      "deployed",
+      "Manager",
+      "installed"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-031",
+    "question": "What password should be assigned to the user Administrator on Windows 7 maxSTATIONs?",
+    "expected_answer": "Give the user Administrator the exact same password that was assigned to maxDNAAdmin.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 9,
+    "expected_keywords": [
+      "maxDNAAdmin",
+      "password",
+      "Administrator"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-032",
+    "question": "What steps are needed if Microsoft Windows Hardening was previously applied to maxSTATIONs?",
+    "expected_answer": "Default Shares and Remote Registry must be re-enabled as specified in Appendix B before installing SEP.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 8,
+    "expected_keywords": [
+      "Hardening",
+      "Default Shares",
+      "Remote Registry",
+      "Appendix B"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-033",
+    "question": "What must be done if a maxSTATION has previously-installed Symantec security software?",
+    "expected_answer": "Previous Symantec software (such as AntiVirus Corporate Edition) must be completely removed prior to installation per Appendix C.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 8,
+    "expected_keywords": [
+      "removed",
+      "Symantec AntiVirus Corporate Edition",
+      "Appendix C"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-034",
+    "question": "How is network access sharing allowed on maxSTATIONs prior to installation?",
+    "expected_answer": "Verify network access sharing settings per Appendix A after installing maxSTATION software.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 8,
+    "expected_keywords": [
+      "Network Access Sharing",
+      "Appendix A"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-035",
+    "question": "How do you re-enable maxDNA services after completing installation?",
+    "expected_answer": "Log on as Administrator, run StartupConfig, re-check 'Run As Service' next to 'Core SBP Functions', save, and reboot.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 8,
+    "expected_keywords": [
+      "re-enable",
+      "StartupConfig",
+      "Run As Service",
+      "reboot"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-036",
+    "question": "What abbreviation is used for Symantec Endpoint Protection in the installation document?",
+    "expected_answer": "Symantec Endpoint Protection is referred to as 'SEP'.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "SEP",
+      "Symantec Endpoint Protection"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-037",
+    "question": "What abbreviation is used for Symantec Endpoint Protection Manager?",
+    "expected_answer": "Symantec Endpoint Protection Manager is referred to as 'SEPM'.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "SEPM",
+      "Manager"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-038",
+    "question": "Can multiple Endpoint Protection Managers exist in a single maxDNA system?",
+    "expected_answer": "Yes, multiple managers can exist, with each manager responsible for different client stations (e.g., one per generating Unit).",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "multiple",
+      "generating Units",
+      "different clients"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-039",
+    "question": "Does each Endpoint Protection Manager have its own groups and password?",
+    "expected_answer": "Yes, each manager would have its own Groups and separate password.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "Groups",
+      "separate password"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-040",
+    "question": "Which Windows XP Service Packs are required on client stations?",
+    "expected_answer": "Tested with Windows XP Service Packs 2 and 3, and Windows 7 x64 Service Pack 1.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "Service Packs 2 and 3",
+      "Service Pack 1"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-041",
+    "question": "What is the purpose of Appendix D in the installation manual?",
+    "expected_answer": "Appendix D is used for documenting important information like Manager password and email settings before installation.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 9,
+    "expected_keywords": [
+      "Appendix D",
+      "Documenting Important Information"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-042",
+    "question": "What view setting should be selected in Windows 7 Control Panel when configuring Administrator?",
+    "expected_answer": "Change 'View by: Category' to 'Small icons' in Control Panel.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 9,
+    "expected_keywords": [
+      "Small icons",
+      "Control Panel"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-043",
+    "question": "How does Windows 7 replace the traditional Start button?",
+    "expected_answer": "Windows 7 replaces the Start button with the 'Start Orb' on the left side of the toolbar.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 9,
+    "expected_keywords": [
+      "Start Orb",
+      "toolbar"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-044",
+    "question": "What selection is clicked in Windows 7 Autoplay when inserting the SEP DVD?",
+    "expected_answer": "Click 'Run setup.exe' in the Autoplay window to initiate the program.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 9,
+    "expected_keywords": [
+      "Run setup.exe",
+      "Autoplay"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-045",
+    "question": "What license terms box must be checked during Manager setup?",
+    "expected_answer": "Check 'I accept the terms of the license agreement' and click Next.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 11,
+    "expected_keywords": [
+      "accept the terms",
+      "license agreement"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-046",
+    "question": "What action is taken when prompted about destination folder during setup?",
+    "expected_answer": "Click 'Next>' to accept the default destination folder.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 11,
+    "expected_keywords": [
+      "destination folder",
+      "Next"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-047",
+    "question": "What heading appears in bold type after installing Manager files?",
+    "expected_answer": "The window is labeled 'Configure the management server'.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 11,
+    "expected_keywords": [
+      "Configure the management server"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-048",
+    "question": "Where are virus definition update activities documented in the manual?",
+    "expected_answer": "Updating virus definition files is detailed in Part IX and Appendix E.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "Part IX",
+      "Appendix E",
+      "Updating"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-049",
+    "question": "Where is client installation detailed in the table of contents?",
+    "expected_answer": "Client installation is detailed in Part VI starting on page 22.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "Part VI",
+      "Client Installation"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-050",
+    "question": "Where is Enabling the Symantec Shield detailed in the table of contents?",
+    "expected_answer": "Enabling the Symantec Shield is covered in Part VII on page 28.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "Part VII",
+      "Symantec Shield"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-051",
+    "question": "What product is documented in the maxDNA Symantec Endpoint 14 User Guide?",
+    "expected_answer": "Symantec Endpoint Protection 14 RU1 MP1 for maxDNA systems.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "Symantec Endpoint Protection 14",
+      "RU1 MP1",
+      "maxDNA"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-052",
+    "question": "What is the primary function of Symantec Endpoint Protection Manager 14?",
+    "expected_answer": "Centralized management of antivirus, firewall, and intrusion prevention policies across network client stations.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "antivirus",
+      "firewall",
+      "policies",
+      "centralized"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-053",
+    "question": "How are virus definitions distributed to clients in SEP 14?",
+    "expected_answer": "The Manager downloads definition updates and automatically disseminates them to client maxSTATIONs.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "definitions",
+      "disseminates",
+      "client",
+      "updates"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-054",
+    "question": "What status indicator confirms that Symantec Endpoint Protection is active on a station?",
+    "expected_answer": "The Symantec shield icon in the Windows notification area indicates active status.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 3,
+    "expected_keywords": [
+      "shield icon",
+      "notification area",
+      "active status"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-055",
+    "question": "What version of maxDNA maxSTATION is supported with SEP 14?",
+    "expected_answer": "SEP 14 supports maxSTATION Version 6.x on Windows 7 x64 and Windows 10.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "maxSTATION",
+      "Windows 10",
+      "Version 6.x"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-056",
+    "question": "How can an operator verify the current virus definition date on a client station?",
+    "expected_answer": "Open Symantec Endpoint Protection client interface and view the Virus and Spyware Protection definition date.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 4,
+    "expected_keywords": [
+      "definition date",
+      "Virus and Spyware Protection"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-057",
+    "question": "What is the recommended procedure for manual virus definition updates when offline?",
+    "expected_answer": "Download the JDB (Java Intelligent Updater) file on an internet-connected PC, copy to USB, and place in the SEPM content directory.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 5,
+    "expected_keywords": [
+      "JDB",
+      "Intelligent Updater",
+      "content directory",
+      "USB"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-058",
+    "question": "What role does the LiveUpdate Administrator (LUA) server perform if utilized?",
+    "expected_answer": "LUA acts as an internal update distribution server for isolated network environments.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 6,
+    "expected_keywords": [
+      "LiveUpdate Administrator",
+      "LUA",
+      "distribution server"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-059",
+    "question": "How do you check client deployment status from the SEPM console?",
+    "expected_answer": "Navigate to the Clients tab in SEPM console and inspect client status, health, and definition dates.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 7,
+    "expected_keywords": [
+      "Clients tab",
+      "SEPM console",
+      "health status"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-060",
+    "question": "What exception policies must be configured for maxDNA software compatibility?",
+    "expected_answer": "Exclude maxDNA directories (c:\\MCS\\*) and Software Backplane processes from active scanning.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 8,
+    "expected_keywords": [
+      "Exclude",
+      "c:\\MCS",
+      "Software Backplane",
+      "scanning"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-061",
+    "question": "What is the recommended firewall policy setting for internal maxNET communications?",
+    "expected_answer": "Allow all internal maxNET network traffic between maxSTATIONs and DPUs while blocking unapproved external protocols.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 9,
+    "expected_keywords": [
+      "maxNET",
+      "firewall policy",
+      "DPUs",
+      "internal traffic"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-062",
+    "question": "How are administrative alerts configured in SEPM 14?",
+    "expected_answer": "Configure Notification Conditions under Monitors tab to send alerts for out-of-date definitions or infected clients.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 10,
+    "expected_keywords": [
+      "Notification Conditions",
+      "Monitors tab",
+      "out-of-date"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-063",
+    "question": "What logs are available in SEPM to audit security events?",
+    "expected_answer": "Audit logs include Scan Logs, Risk Logs, System Logs, and Traffic Logs.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 11,
+    "expected_keywords": [
+      "Risk Logs",
+      "System Logs",
+      "Traffic Logs",
+      "Scan Logs"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-064",
+    "question": "What action should be taken if a client station displays a red warning shield?",
+    "expected_answer": "Inspect the client status in SEPM console, verify service status, and trigger a definition update or scan.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 12,
+    "expected_keywords": [
+      "red warning shield",
+      "SEPM console",
+      "definition update"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-065",
+    "question": "How is a custom client package created for deployment?",
+    "expected_answer": "In SEPM console under Admin > Install Packages, export client package with tailored policy group settings.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 13,
+    "expected_keywords": [
+      "Install Packages",
+      "export",
+      "policy group"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-066",
+    "question": "What deployment methods can be used to install clients remotely from SEPM?",
+    "expected_answer": "Client Deployment Wizard supports Push Deployment via network search or IP range.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 14,
+    "expected_keywords": [
+      "Client Deployment Wizard",
+      "Push Deployment",
+      "IP range"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-067",
+    "question": "What database options does SEPM 14 support for management storage?",
+    "expected_answer": "SEPM 14 supports Embedded Sybase database or external Microsoft SQL Server database.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 15,
+    "expected_keywords": [
+      "Embedded Sybase",
+      "Microsoft SQL Server",
+      "database"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-068",
+    "question": "How often should SEPM database maintenance and cleanup tasks be scheduled?",
+    "expected_answer": "Configure database maintenance tasks to run weekly to truncate transaction logs and optimize performance.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 16,
+    "expected_keywords": [
+      "weekly",
+      "database maintenance",
+      "logs"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-069",
+    "question": "What port does SEPM default to for client-server communication?",
+    "expected_answer": "SEPM defaults to HTTP port 8014 for client communication.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 17,
+    "expected_keywords": [
+      "port 8014",
+      "HTTP",
+      "client communication"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-070",
+    "question": "What port is used for web console access to SEPM?",
+    "expected_answer": "Web console access uses HTTPS port 8443.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 17,
+    "expected_keywords": [
+      "port 8443",
+      "HTTPS",
+      "web console"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-071",
+    "question": "How can policy settings be locked to prevent client-side modifications?",
+    "expected_answer": "In policy settings, click the lock icon next to policy options to prevent client users from overriding settings.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 18,
+    "expected_keywords": [
+      "lock icon",
+      "prevent",
+      "override"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-072",
+    "question": "What is the function of Memory Exploit Mitigation in SEP 14?",
+    "expected_answer": "Protects third-party applications against zero-day memory vulnerability exploits.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 19,
+    "expected_keywords": [
+      "Memory Exploit Mitigation",
+      "zero-day",
+      "vulnerability"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-073",
+    "question": "How is Host Integrity policy used in an industrial control environment?",
+    "expected_answer": "Ensures client stations comply with security patch and configuration baselines before allowing network access.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 20,
+    "expected_keywords": [
+      "Host Integrity",
+      "compliance",
+      "patch baseline"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-074",
+    "question": "What backup procedure is recommended for the SEPM disaster recovery file?",
+    "expected_answer": "Back up the Recovery File (recovery.properties) and database backup to a secure off-station location.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 21,
+    "expected_keywords": [
+      "recovery.properties",
+      "disaster recovery",
+      "backup"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-075",
+    "question": "What is the recommended scan schedule for industrial maxSTATIONs?",
+    "expected_answer": "Schedule full scans during planned outage windows or low-activity periods with CPU throttling enabled.",
+    "expected_document": "Symantec Endpoint_14_RU1_MP1_maxDNA_User Guide.pdf",
+    "expected_page": 22,
+    "expected_keywords": [
+      "planned outage",
+      "CPU throttling",
+      "scan schedule"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-076",
+    "question": "What is the maximum character context limit enforced in prompt construction?",
+    "expected_answer": "Retrieved context is formatted compactly and capped at 3,500 characters max to prevent context overflow.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "3,500 characters",
+      "capped",
+      "context overflow"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-077",
+    "question": "How does the System respond when requested information is not found in retrieved documents?",
+    "expected_answer": "The system responds exactly with: 'I could not find this information in the available documents.'",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "I could not find this information in the available documents."
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-078",
+    "question": "What model family powers answer generation in the Enterprise Knowledge Assistant?",
+    "expected_answer": "Qwen3 / Qwen2.5 local model family running via local Ollama instance.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "Qwen",
+      "Ollama",
+      "local model"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-079",
+    "question": "How are inline citations formatted in generated answers?",
+    "expected_answer": "Every factual claim is cited with the matching source number in square brackets, such as [1].",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "square brackets",
+      "[1]",
+      "citations"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-080",
+    "question": "What default TTL is configured for the in-memory response cache?",
+    "expected_answer": "The in-memory response cache uses a default TTL of 300 seconds (5 minutes).",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "300 seconds",
+      "5 minutes",
+      "TTL"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-081",
+    "question": "What parameters are used to compute the composite RAG confidence score?",
+    "expected_answer": "Composite score combines top similarity (0.40), average similarity (0.30), chunk coverage ratio (0.15), and citation groundedness (0.15).",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "top similarity",
+      "average similarity",
+      "coverage",
+      "groundedness"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-082",
+    "question": "What is the target maximum latency budget for total request processing?",
+    "expected_answer": "Total request processing latency target is under 10.0 seconds.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "10.0 seconds",
+      "latency budget"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-083",
+    "question": "What chunk size and overlap settings are used for sentence splitting?",
+    "expected_answer": "Default chunk size is 1024 tokens with a chunk overlap of 128 tokens.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "1024",
+      "128",
+      "chunk size",
+      "overlap"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-084",
+    "question": "What algorithm is used to compute document SHA256 hashes during ingestion?",
+    "expected_answer": "Standard SHA256 cryptographic digest computed over 1MB file stream blocks.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "SHA256",
+      "digest",
+      "1MB"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-085",
+    "question": "How are vector search results scored in ChromaDB?",
+    "expected_answer": "Distances are converted to similarity scores normalized between 0.0 and 1.0 using distance formulas.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "similarity scores",
+      "ChromaDB",
+      "normalized"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-086",
+    "question": "What happens when duplicate PDF files with identical SHA256 hashes are ingested?",
+    "expected_answer": "SQLite enforces a unique constraint on sha256 hash, causing ingestion transaction to roll back.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "unique constraint",
+      "sha256",
+      "roll back"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-087",
+    "question": "What database technology persists document metadata and chunk index mapping?",
+    "expected_answer": "SQLite database (backend.db) with SQLAlchemy ORM models.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "SQLite",
+      "backend.db",
+      "SQLAlchemy"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-088",
+    "question": "What technology powers vector embeddings storage and similarity retrieval?",
+    "expected_answer": "ChromaDB persistent vector store running in cosine distance space.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "ChromaDB",
+      "vector store",
+      "cosine"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-089",
+    "question": "What protocol is used for real-time streaming answers to the frontend UI?",
+    "expected_answer": "Server-Sent Events (SSE) streaming over HTTP POST /api/v1/chat/stream.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "Server-Sent Events",
+      "SSE",
+      "chat/stream"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-090",
+    "question": "How does the frontend handle streaming cancellation when user clicks Stop?",
+    "expected_answer": "The React UI invokes AbortController.abort() to signal cancellation to fetch stream reader.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "AbortController",
+      "abort()",
+      "cancellation"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-091",
+    "question": "What happens when an unhandled exception occurs during SSE response generation?",
+    "expected_answer": "The backend yields an 'event: error' SSE event containing error details.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "event: error",
+      "SSE event",
+      "details"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-092",
+    "question": "What embedding model is used for query vector generation?",
+    "expected_answer": "bge-m3:latest model running via local Ollama embedding service.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "bge-m3",
+      "embedding model",
+      "Ollama"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-093",
+    "question": "What temperature parameter is configured for local LLM completion?",
+    "expected_answer": "Ollama temperature is set to 0.1 for grounded, deterministic completions.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "0.1",
+      "temperature",
+      "deterministic"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-094",
+    "question": "What num_predict parameter is configured to limit generation length?",
+    "expected_answer": "num_predict is set to 256 tokens to cap maximum generation output.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "256",
+      "num_predict",
+      "tokens"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-095",
+    "question": "How are deleted documents handled in ChromaDB vector store?",
+    "expected_answer": "When a document is deleted, vectors matching document_id metadata are deleted from ChromaDB.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "deleted",
+      "vectors",
+      "document_id"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-096",
+    "question": "What endpoint lists all indexed documents in the repository?",
+    "expected_answer": "GET /api/v1/documents returns metadata for all indexed documents.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "GET /api/v1/documents",
+      "indexed documents"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-097",
+    "question": "What endpoint handles PDF document upload and indexing?",
+    "expected_answer": "POST /api/v1/ingest uploads, validates, and ingests new PDF files.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "POST /api/v1/ingest",
+      "ingests"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-098",
+    "question": "What endpoint deletes a document by ID?",
+    "expected_answer": "DELETE /api/v1/documents/{document_id} deletes document, chunks, and vectors.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "DELETE /api/v1/documents/",
+      "deletes"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-099",
+    "question": "How are simple greetings handled by the RAG service?",
+    "expected_answer": "Simple greetings skip retrieval and return an instant helpful greeting response with confidence 1.0.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "greetings",
+      "confidence 1.0",
+      "skip retrieval"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  },
+  {
+    "id": "eval-100",
+    "question": "What health check endpoint monitors application status?",
+    "expected_answer": "GET /api/v1/health returns status ok for connection monitoring.",
+    "expected_document": "InstallationManual_SEPM12.1_ForMaxDNA.pdf",
+    "expected_page": 1,
+    "expected_keywords": [
+      "GET /api/v1/health",
+      "status ok"
+    ],
+    "retrieved_document": null,
+    "retrieved_page": null,
+    "generated_answer": null,
+    "answer_correctness": null,
+    "citation_correctness": null,
+    "confidence_score": null,
+    "latency": null
+  }
+]

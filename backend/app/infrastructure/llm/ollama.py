@@ -15,9 +15,11 @@ def create_ollama_llm(settings: Settings) -> Ollama:
         model=settings.ollama_llm_model,
         base_url=settings.ollama_base_url,
         request_timeout=600.0,
-        temperature=0.1,
+        temperature=settings.ollama_temperature,
         additional_kwargs={
-            "num_predict": 350,
+            "num_predict": settings.ollama_num_predict,
+            "num_ctx": settings.ollama_num_ctx,
+            "repeat_penalty": settings.ollama_repeat_penalty,
         },
     )
 

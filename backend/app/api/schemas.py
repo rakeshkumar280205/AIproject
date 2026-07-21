@@ -17,6 +17,8 @@ class RetrievalSourceSchema(BaseModel):
     chunk_index: int
     text: str
     relevance_score: float
+    chunk_preview: str = ""
+    highlight_words: list[str] = Field(default_factory=list)
     metadata: dict[str, str] = Field(default_factory=dict)
 
 
@@ -52,6 +54,11 @@ class ChatResponseSchema(BaseModel):
     sources: list[RetrievalSourceSchema]
     confidence_score: float
     response_time_seconds: float
+    retrieval_time_seconds: float = 0.0
+    prompt_build_time_seconds: float = 0.0
+    llm_generation_time_seconds: float = 0.0
+    total_request_time_seconds: float = 0.0
+    is_cached: bool = False
     model: str
 
 

@@ -1,4 +1,4 @@
-import { SendHorizonal, SunMoon, Plus } from 'lucide-react'
+import { SendHorizonal, SunMoon, Plus, Square } from 'lucide-react'
 import { KeyboardEvent } from 'react'
 
 interface ChatComposerProps {
@@ -6,12 +6,22 @@ interface ChatComposerProps {
   isSending: boolean
   onChange: (value: string) => void
   onSubmit: () => void
+  onStop?: () => void
   onNewChat: () => void
   onToggleTheme: () => void
   backendOnline: boolean | null
 }
 
-export function ChatComposer({ value, isSending, onChange, onSubmit, onNewChat, onToggleTheme, backendOnline }: ChatComposerProps) {
+export function ChatComposer({
+  value,
+  isSending,
+  onChange,
+  onSubmit,
+  onStop,
+  onNewChat,
+  onToggleTheme,
+  backendOnline,
+}: ChatComposerProps) {
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault()
@@ -27,10 +37,23 @@ export function ChatComposer({ value, isSending, onChange, onSubmit, onNewChat, 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2">
             <span
-              className={`inline-flex h-2.5 w-2.5 rounded-full ${backendOnline ? 'bg-emerald-500' : backendOnline === false ? 'bg-rose-500' : 'bg-slate-400'}`}
+              className={`inline-flex h-2.5 w-2.5 rounded-full transition-colors ${
+                backendOnline === true
+                  ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]'
+                  : backendOnline === false
+                    ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)]'
+                    : 'bg-slate-400'
+              }`}
             />
-            <span>{backendOnline === true ? 'Backend online' : backendOnline === false ? 'Backend offline' : 'Checking backend'}</span>
+            <span>
+              {backendOnline === true
+                ? 'Backend online'
+                : backendOnline === false
+                  ? 'Backend offline (Ollama/FastAPI)'
+                  : 'Checking connection...'}
+            </span>
           </div>
+
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -65,15 +88,27 @@ export function ChatComposer({ value, isSending, onChange, onSubmit, onNewChat, 
             <p className="px-3 text-xs text-slate-500 dark:text-slate-400">
               Shift+Enter for a new line. Enter to send.
             </p>
-            <button
-              type="button"
-              onClick={onSubmit}
-              disabled={isSending || !value.trim()}
-              className="inline-flex items-center gap-2 rounded-2xl bg-sky-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <SendHorizonal size={16} />
-              {isSending ? 'Sending...' : 'Send'}
-            </button>
+
+            {isSending && onStop ? (
+              <button
+                type="button"
+                onClick={onStop}
+                className="inline-flex items-center gap-2 rounded-2xl bg-rose-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-600 shadow-sm"
+              >
+                <Square size={14} className="fill-current" />
+                Stop
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onSubmit}
+                disabled={isSending || !value.trim()}
+                className="inline-flex items-center gap-2 rounded-2xl bg-sky-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm"
+              >
+                <SendHorizonal size={16} />
+                Send
+              </button>
+            )}
           </div>
         </div>
       </div>

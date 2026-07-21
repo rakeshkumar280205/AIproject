@@ -16,6 +16,7 @@ from app.infrastructure.database.sqlite import create_sqlite_engine, create_sqli
 from app.infrastructure.database.repositories import SqlAlchemyChunkRepository, SqlAlchemyDocumentRepository
 from app.infrastructure.document_processing.chunk_service import ChunkService
 from app.infrastructure.document_processing.pdf_reader_service import PDFReaderService
+from app.application.services.cache_service import RAGResponseCache
 from app.application.services.ingestion_service import DocumentIngestionService
 from app.application.services.llm_service import OllamaLLMService
 from app.application.services.prompt_builder import Qwen3PromptBuilder
@@ -108,11 +109,20 @@ class AppContainer:
         return Qwen3PromptBuilder(model_name=self.settings.ollama_llm_model, logger=self.logger)
 
     @cached_property
+    def cache_service(self) -> RAGResponseCache:
+        return RAGResponseCache(
+            enabled=self.settings.enable_cache,
+            ttl_seconds=self.settings.cache_ttl_seconds,
+            logger=self.logger,
+        )
+
+    @cached_property
     def rag_service(self) -> Qwen3RAGService:
         return Qwen3RAGService(
             retrieval_service=self.retrieval_service,
             prompt_builder=self.prompt_builder,
             llm_service=self.llm_service,
+            cache_service=self.cache_service,
             logger=self.logger,
         )
 

@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { checkHealth, sendChatRequest } from '@/services/chat'
+import { checkHealth, streamChatRequest } from '@/services/chat'
 import type { ChatMessage, Conversation, ChatHistoryState, SourceCitation } from '@/types/chat'
 
 const STORAGE_KEY = 'eka.chat.history.v1'
 const THEME_KEY = 'eka.theme.v1'
 
 function createId(): string {
-  return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now() + Math.random())
+  return typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : String(Date.now() + Math.random())
 }
 
 function loadHistory(): ChatHistoryState {
@@ -33,57 +35,24 @@ function makeConversationTitle(question: string): string {
   return trimmed.length > 48 ? `${trimmed.slice(0, 45)}...` : trimmed
 }
 
-function updateConversation(conversations: Conversation[], conversationId: string, updater: (conversation: Conversation) => Conversation): Conversation[] {
+function updateConversation(
+  conversations: Conversation[],
+  conversationId: string,
+  updater: (conversation: Conversation) => Conversation,
+): Conversation[] {
   return conversations.map((conversation) => (conversation.id === conversationId ? updater(conversation) : conversation))
 }
 
-function insertMessage(conversation: Conversation, message: ChatMessage): Conversation {
-  return {
-    ...conversation,
-    messages: [...conversation.messages, message],
-    updatedAt: new Date().toISOString(),
-  }
-}
-
-function replaceMessage(conversation: Conversation, messageId: string, updater: (message: ChatMessage) => ChatMessage): Conversation {
+function replaceMessage(
+  conversation: Conversation,
+  messageId: string,
+  updater: (message: ChatMessage) => ChatMessage,
+): Conversation {
   return {
     ...conversation,
     messages: conversation.messages.map((message) => (message.id === messageId ? updater(message) : message)),
     updatedAt: new Date().toISOString(),
   }
-}
-
-function buildAssistantMessage(params: { id: string; createdAt: string }): ChatMessage {
-  return {
-    id: params.id,
-    role: 'assistant',
-    content: '',
-    sources: [],
-    isStreaming: true,
-    createdAt: params.createdAt,
-  }
-}
-
-function streamText(nextText: string, onUpdate: (value: string) => void, onComplete: () => void): number | null {
-  let index = 0
-  const totalLength = nextText.length
-  if (!totalLength) {
-    onUpdate('')
-    onComplete()
-    return null
-  }
-
-  const step = Math.max(2, Math.ceil(totalLength / 50))
-  const timer = window.setInterval(() => {
-    index = Math.min(totalLength, index + step)
-    onUpdate(nextText.slice(0, index))
-    if (index >= totalLength) {
-      window.clearInterval(timer)
-      onComplete()
-    }
-  }, 18)
-
-  return timer
 }
 
 export function useChat() {
@@ -94,7 +63,8 @@ export function useChat() {
   const [input, setInput] = useState('')
   const [isSending, setIsSending] = useState(false)
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null)
-  const streamAbortRef = useRef<number | null>(null)
+
+  const abortControllerRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -113,14 +83,10 @@ export function useChat() {
     const verifyHealth = () => {
       checkHealth()
         .then(() => {
-          if (mounted) {
-            setBackendOnline(true)
-          }
+          if (mounted) setBackendOnline(true)
         })
         .catch(() => {
-          if (mounted) {
-            setBackendOnline(false)
-          }
+          if (mounted) setBackendOnline(false)
         })
     }
 
@@ -133,140 +99,189 @@ export function useChat() {
     }
   }, [])
 
-  useEffect(
-    () => () => {
-      if (streamAbortRef.current !== null) {
-        window.clearInterval(streamAbortRef.current)
-      }
-    },
-    [],
-  )
-
   const activeConversation = useMemo(() => {
-    if (!activeConversationId) {
-      return null
-    }
+    if (!activeConversationId) return null
     return conversations.find((conversation) => conversation.id === activeConversationId) ?? null
   }, [activeConversationId, conversations])
 
-  async function submitQuestion(question: string): Promise<void> {
-    const trimmedQuestion = question.trim()
-    if (!trimmedQuestion || isSending) {
-      return
-    }
-
-    const conversationId = activeConversationId ?? createId()
-    const userMessage: ChatMessage = {
-      id: createId(),
-      role: 'user',
-      content: trimmedQuestion,
-      sources: [],
-      createdAt: new Date().toISOString(),
-    }
-    const assistantMessageId = createId()
-    const assistantPlaceholder = buildAssistantMessage({ id: assistantMessageId, createdAt: new Date().toISOString() })
-
-    setConversations((current) => {
-      const existing = current.find((conversation) => conversation.id === conversationId)
-      if (!existing) {
-        return [
-          {
-            id: conversationId,
-            title: makeConversationTitle(trimmedQuestion),
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            messages: [userMessage, assistantPlaceholder],
-          },
-          ...current,
-        ]
-      }
-
-      return updateConversation(current, conversationId, (conversation) =>
-        insertMessage(insertMessage(conversation, userMessage), assistantPlaceholder),
-      )
-    })
-
-    setActiveConversationId(conversationId)
-    setInput('')
-    setIsSending(true)
-
-    try {
-      const response = await sendChatRequest({ question: trimmedQuestion })
-      const answer = response.answer
-
-      await new Promise<void>((resolve) => {
-        if (streamAbortRef.current !== null) {
-          window.clearInterval(streamAbortRef.current)
-        }
-        streamAbortRef.current = streamText(
-          answer,
-          (visibleText) => {
-            setConversations((current) =>
-              updateConversation(current, conversationId, (conversation) =>
-                replaceMessage(conversation, assistantMessageId, (message) => ({
-                  ...message,
-                  content: visibleText,
-                  sources: response.sources as SourceCitation[],
-                  confidenceScore: response.confidence_score,
-                  responseTimeSeconds: response.response_time_seconds,
-                  model: response.model,
-                  isStreaming: true,
-                })),
-              ),
-            )
-          },
-          () => {
-            if (streamAbortRef.current !== null) {
-              window.clearInterval(streamAbortRef.current)
-              streamAbortRef.current = null
-            }
-            setConversations((current) =>
-              updateConversation(current, conversationId, (conversation) =>
-                replaceMessage(conversation, assistantMessageId, (message) => ({
-                  ...message,
-                  content: answer,
-                  sources: response.sources as SourceCitation[],
-                  confidenceScore: response.confidence_score,
-                  responseTimeSeconds: response.response_time_seconds,
-                  model: response.model,
-                  isStreaming: false,
-                })),
-              ),
-            )
-            resolve()
-          },
-        )
-      })
-
-      if (activeConversationId === null) {
-        setActiveConversationId(conversationId)
-      }
-      setConversations((current) =>
-        updateConversation(current, conversationId, (conversation) => ({
-          ...conversation,
-          title: conversation.messages.length > 0 ? conversation.title : makeConversationTitle(trimmedQuestion),
-        })),
-      )
-    } catch {
-      setConversations((current) =>
-        updateConversation(current, conversationId, (conversation) =>
-          replaceMessage(conversation, assistantMessageId, (message) => ({
-            ...message,
-            content: 'I could not reach the backend service.',
-            isStreaming: false,
-          })),
-        ),
-      )
-    } finally {
+  const stopGeneration = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+      abortControllerRef.current = null
       setIsSending(false)
     }
-  }
+  }, [])
+
+  const submitQuestion = useCallback(
+    async (questionText: string) => {
+      const trimmed = questionText.trim()
+      if (!trimmed || isSending) return
+
+      stopGeneration()
+
+      const controller = new AbortController()
+      abortControllerRef.current = controller
+
+      const targetConvId = activeConversationId ?? createId()
+      const userMsgId = createId()
+      const assistantMsgId = createId()
+
+      const userMessage: ChatMessage = {
+        id: userMsgId,
+        role: 'user',
+        content: trimmed,
+        sources: [],
+        createdAt: new Date().toISOString(),
+      }
+
+      const assistantMessage: ChatMessage = {
+        id: assistantMsgId,
+        role: 'assistant',
+        content: '',
+        sources: [],
+        isStreaming: true,
+        createdAt: new Date().toISOString(),
+      }
+
+      setConversations((current) => {
+        const existing = current.find((c) => c.id === targetConvId)
+        if (!existing) {
+          return [
+            {
+              id: targetConvId,
+              title: makeConversationTitle(trimmed),
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+              messages: [userMessage, assistantMessage],
+            },
+            ...current,
+          ]
+        }
+        return updateConversation(current, targetConvId, (c) => ({
+          ...c,
+          messages: [...c.messages, userMessage, assistantMessage],
+          updatedAt: new Date().toISOString(),
+        }))
+      })
+
+      setActiveConversationId(targetConvId)
+      setInput('')
+      setIsSending(true)
+
+      let streamedText = ''
+
+      try {
+        await streamChatRequest(
+          { question: trimmed },
+          {
+            onMetadata: (data) => {
+              setConversations((current) =>
+                updateConversation(current, targetConvId, (c) =>
+                  replaceMessage(c, assistantMsgId, (m) => ({
+                    ...m,
+                    sources: data.sources as SourceCitation[],
+                    retrievalTimeSeconds: data.retrieval_time_seconds,
+                    promptBuildTimeSeconds: data.prompt_build_time_seconds,
+                    model: data.model,
+                  })),
+                ),
+              )
+            },
+            onToken: (token) => {
+              streamedText += token
+              setConversations((current) =>
+                updateConversation(current, targetConvId, (c) =>
+                  replaceMessage(c, assistantMsgId, (m) => ({
+                    ...m,
+                    content: streamedText,
+                    isStreaming: true,
+                  })),
+                ),
+              )
+            },
+            onDone: (data) => {
+              setConversations((current) =>
+                updateConversation(current, targetConvId, (c) =>
+                  replaceMessage(c, assistantMsgId, (m) => ({
+                    ...m,
+                    content: data.answer || streamedText,
+                    confidenceScore: data.confidence_score,
+                    totalRequestTimeSeconds: data.total_request_time_seconds,
+                    retrievalTimeSeconds: data.retrieval_time_seconds ?? m.retrievalTimeSeconds,
+                    promptBuildTimeSeconds: data.prompt_build_time_seconds ?? m.promptBuildTimeSeconds,
+                    llmGenerationTimeSeconds: data.llm_generation_time_seconds,
+                    isCached: data.is_cached,
+                    isStreaming: false,
+                  })),
+                ),
+              )
+            },
+            onError: (errMessage) => {
+              setConversations((current) =>
+                updateConversation(current, targetConvId, (c) =>
+                  replaceMessage(c, assistantMsgId, (m) => ({
+                    ...m,
+                    content: m.content || 'Error: Unable to generate response.',
+                    error: errMessage,
+                    isStreaming: false,
+                  })),
+                ),
+              )
+            },
+          },
+          controller.signal,
+        )
+      } catch (err: unknown) {
+        if (!(err instanceof Error && err.name === 'AbortError')) {
+          setConversations((current) =>
+            updateConversation(current, targetConvId, (c) =>
+              replaceMessage(c, assistantMsgId, (m) => ({
+                ...m,
+                content: 'Failed to connect to local backend.',
+                isStreaming: false,
+              })),
+            ),
+          )
+        }
+      } finally {
+        setIsSending(false)
+        abortControllerRef.current = null
+      }
+    },
+    [activeConversationId, isSending, stopGeneration],
+  )
+
+  const regenerateAnswer = useCallback(
+    async (assistantMessageId?: string) => {
+      if (!activeConversation || isSending) return
+
+      let userMsgText = ''
+      if (assistantMessageId) {
+        const msgIdx = activeConversation.messages.findIndex((m) => m.id === assistantMessageId)
+        if (msgIdx > 0 && activeConversation.messages[msgIdx - 1].role === 'user') {
+          userMsgText = activeConversation.messages[msgIdx - 1].content
+        }
+      }
+
+      if (!userMsgText) {
+        const lastUserMsg = [...activeConversation.messages].reverse().find((m) => m.role === 'user')
+        if (lastUserMsg) userMsgText = lastUserMsg.content
+      }
+
+      if (userMsgText) {
+        await submitQuestion(userMsgText)
+      }
+    },
+    [activeConversation, isSending, submitQuestion],
+  )
 
   function startNewConversation(): void {
+    stopGeneration()
     setActiveConversationId(null)
   }
 
   function selectConversation(conversationId: string): void {
+    stopGeneration()
     setActiveConversationId(conversationId)
   }
 
@@ -288,6 +303,8 @@ export function useChat() {
     theme,
     setInput,
     submitQuestion,
+    stopGeneration,
+    regenerateAnswer,
     startNewConversation,
     selectConversation,
     toggleTheme,

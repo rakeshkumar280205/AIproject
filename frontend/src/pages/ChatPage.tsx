@@ -13,10 +13,11 @@ export function ChatPage() {
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
 
   const activeMessages = chat.activeConversation?.messages ?? []
+  const lastMessageContent = activeMessages[activeMessages.length - 1]?.content ?? ''
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
-  }, [activeMessages.length, chat.isSending])
+  }, [activeMessages.length, chat.isSending, lastMessageContent])
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(2,6,23,1))] text-slate-50">
@@ -57,13 +58,13 @@ export function ChatPage() {
                   <Sparkles size={14} />
                   Enterprise Knowledge Assistant
                 </div>
-                <h1 className="mt-1 text-lg font-semibold sm:text-xl">ChatGPT-style document assistant</h1>
+                <h1 className="mt-1 text-lg font-semibold sm:text-xl">Local RAG Assistant</h1>
               </div>
             </div>
             <div className="hidden items-center gap-2 text-xs text-slate-300 sm:flex">
-              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Markdown</span>
-              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Streaming</span>
-              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Citations</span>
+              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">SSE Streaming</span>
+              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">5m TTL Cache</span>
+              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Source Citations</span>
             </div>
           </header>
 
@@ -82,7 +83,7 @@ export function ChatPage() {
                     <div className="mt-6 flex flex-wrap justify-center gap-2 text-xs text-slate-300">
                       <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">Top-K retrieval</span>
                       <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">Markdown rendering</span>
-                      <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">Copyable answers</span>
+                      <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">Copy & Regenerate</span>
                       <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">Dark mode</span>
                     </div>
                   </div>
@@ -92,6 +93,11 @@ export function ChatPage() {
                       key={message.id}
                       message={message}
                       onCopy={chat.copyText}
+                      onRegenerate={
+                        message.role === 'assistant'
+                          ? () => void chat.regenerateAnswer(message.id)
+                          : undefined
+                      }
                     />
                   ))
                 )}
@@ -99,7 +105,7 @@ export function ChatPage() {
                 {chat.isSending && activeMessages.length > 0 && activeMessages[activeMessages.length - 1]?.role !== 'assistant' && (
                   <div className="flex items-center gap-2 px-4 py-2 text-sm text-slate-300">
                     <LoadingDots />
-                    Thinking...
+                    Searching documents & initializing stream...
                   </div>
                 )}
 
@@ -112,6 +118,7 @@ export function ChatPage() {
               isSending={chat.isSending}
               onChange={chat.setInput}
               onSubmit={() => void chat.submitQuestion(chat.input)}
+              onStop={chat.stopGeneration}
               onNewChat={() => chat.startNewConversation()}
               onToggleTheme={chat.toggleTheme}
               backendOnline={chat.backendOnline}

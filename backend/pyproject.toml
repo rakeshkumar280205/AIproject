@@ -27,6 +27,8 @@ dev = [
     "black>=24.10,<25.0",
     "ruff>=0.9,<1.0",
     "pytest>=8.3,<9.0",
+    "pytest-cov>=5.0,<6.0",
+    "pytest-asyncio>=0.23,<1.0",
     "httpx>=0.28,<1.0",
 ]
 
@@ -52,4 +54,12 @@ target-version = "py312"
 select = ["E", "F", "I", "B", "UP", "N", "RUF"]
 
 [tool.pytest.ini_options]
+minversion = "8.0"
 testpaths = ["tests"]
+pythonpath = ["backend", "."]
+asyncio_mode = "auto"
+addopts = "-v --cov=app --cov-report=term-missing --cov-report=html --cov-fail-under=85"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::UserWarning",
+]

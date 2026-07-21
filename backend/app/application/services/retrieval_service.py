@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from typing import Any, Protocol
 
 from app.core.logging import get_logger
+from app.core.metrics import EMBEDDING_ERRORS_TOTAL
 from app.domain.models.retrieval import RetrievalResponse, RetrievalSource
 from app.domain.services.retrieval_service import RetrievalService as RetrievalServiceProtocol
 from app.infrastructure.config import Settings
@@ -56,11 +57,12 @@ class VectorRetrievalService(RetrievalServiceProtocol):
                 top_k=effective_top_k,
                 metadata_filter=filters or None,
             )
-        except Exception:
+        except Exception as err:
+            EMBEDDING_ERRORS_TOTAL.labels(error_type=type(err).__name__).inc()
             retrieval_logger.exception("retrieval_failed")
             raise
 
-        sources = tuple(self._to_source(match) for match in matches)
+        sources = tuple(self._to_source(match, question) for match in matches)
         response = RetrievalResponse(
             question=question,
             top_k=effective_top_k,
@@ -72,7 +74,7 @@ class VectorRetrievalService(RetrievalServiceProtocol):
         return response
 
     @staticmethod
-    def _to_source(match: Any) -> RetrievalSource:
+    def _to_source(match: Any, question: str = "") -> RetrievalSource:
         metadata = match.metadata if isinstance(match.metadata, dict) else {}
         document_id = str(metadata.get("document_id", ""))
         filename = str(metadata.get("filename", ""))
@@ -81,6 +83,15 @@ class VectorRetrievalService(RetrievalServiceProtocol):
         chunk_id = str(getattr(match, "id", ""))
         text = str(getattr(match, "text", ""))
         relevance_score = float(getattr(match, "score", 0.0) or 0.0)
+
+        # Build chunk preview (short 150 char snippet)
+        clean_text = " ".join(text.split())
+        preview = clean_text[:150] + ("..." if len(clean_text) > 150 else "")
+
+        # Extract highlight words from user question (words > 3 chars)
+        q_words = [w.strip().lower() for w in question.split() if len(w.strip()) > 3]
+        highlights = tuple(sorted({w for w in q_words if w in clean_text.lower()}))
+
         return RetrievalSource(
             chunk_id=chunk_id,
             document_id=document_id,
@@ -89,6 +100,8 @@ class VectorRetrievalService(RetrievalServiceProtocol):
             chunk_index=chunk_index,
             text=text,
             relevance_score=relevance_score,
+            chunk_preview=preview,
+            highlight_words=highlights,
             metadata={str(key): str(value) for key, value in metadata.items() if value is not None},
         )
 

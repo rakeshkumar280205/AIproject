@@ -67,42 +67,24 @@ class Qwen3PromptBuilder(PromptBuilderProtocol):
     def _build_user_prompt(self, retrieval: RetrievalResponse) -> str:
         source_blocks = [self._format_source(index + 1, source) for index, source in enumerate(retrieval.sources)]
         context_section = "\n\n".join(source_blocks) if source_blocks else "No relevant context was retrieved."
-        metadata_filter_section = self._format_metadata_filter(retrieval.metadata_filter)
+        
+        # Cap context section size to prevent context overflow (max 3500 chars)
+        if len(context_section) > 3500:
+            context_section = context_section[:3500] + "\n[Context Truncated]"
 
         return (
-            "Answer the question using only the sources below.\n\n"
-            f"Question:\n{retrieval.question.strip()}\n\n"
-            f"Retrieved Context:\n{context_section}\n\n"
-            f"{metadata_filter_section}"
-            "Response requirements:\n"
-            f"- If the answer is not fully supported by the sources, respond exactly with: {NO_ANSWER_RESPONSE}\n"
-            "- Otherwise, answer concisely and directly without chain-of-thought, including inline citations for every factual claim.\n"
-            "- Use only the source numbers shown above, for example [1] or [1][3].\n"
-            "- Do not add any information that is not directly supported by the sources."
+            f"Question: {retrieval.question.strip()}\n\n"
+            f"Context:\n{context_section}\n\n"
+            "Instructions:\n"
+            "- Answer concisely using only the context above with citations like [1].\n"
+            f"- If unsupported by context, respond exactly with: {NO_ANSWER_RESPONSE}"
         )
 
     @staticmethod
     def _format_source(index: int, source: RetrievalSource) -> str:
-        metadata_lines = [
-            f"source_number: [{index}]",
-            f"filename: {source.filename}",
-            f"page_number: {source.page_number}",
-        ]
-        if source.metadata:
-            metadata_lines.extend(f"{key}: {value}" for key, value in sorted(source.metadata.items()))
-
-        return (
-            f"Source [{index}]\n"
-            f"Metadata:\n  - " + "\n  - ".join(metadata_lines) + "\n"
-            f"Text:\n{source.text.strip()}"
-        )
-
-    @staticmethod
-    def _format_metadata_filter(metadata_filter: dict[str, str]) -> str:
-        if not metadata_filter:
-            return ""
-        lines = [f"- {key}: {value}" for key, value in sorted(metadata_filter.items())]
-        return "Applied Metadata Filter:\n" + "\n".join(lines) + "\n\n"
+        # Strip excessive internal whitespace from chunk text
+        clean_text = " ".join(source.text.split())
+        return f"[{index}] File: {source.filename} | Page: {source.page_number}\n{clean_text}"
 
     @staticmethod
     def _validate_retrieval(retrieval: RetrievalResponse) -> None:

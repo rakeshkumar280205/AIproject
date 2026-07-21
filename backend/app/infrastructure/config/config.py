@@ -30,6 +30,12 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_llm_model: str = "qwen2.5:3b"
     ollama_embedding_model: str = "bge-m3"
+    ollama_temperature: float = Field(default=0.1, ge=0.0, le=2.0)
+    ollama_num_predict: int = Field(default=256, ge=16, le=4096)
+    ollama_num_ctx: int = Field(default=4096, ge=512, le=32768)
+    ollama_repeat_penalty: float = Field(default=1.1, ge=0.5, le=3.0)
+    enable_cache: bool = True
+    cache_ttl_seconds: int = Field(default=300, ge=0, le=86400)
     chunk_size: int = Field(default=1024, ge=1, le=8192)
     chunk_overlap: int = Field(default=128, ge=0, le=8191)
     top_k_retrieval: int = Field(default=3, ge=1, le=100)

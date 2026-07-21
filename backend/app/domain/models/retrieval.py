@@ -17,6 +17,8 @@ class RetrievalSource:
     chunk_index: int
     text: str
     relevance_score: float
+    chunk_preview: str = ""
+    highlight_words: tuple[str, ...] = ()
     metadata: dict[str, str] = field(default_factory=dict)
 
 
