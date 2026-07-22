@@ -33,6 +33,11 @@ def create_application(container: AppContainer | None = None) -> FastAPI:
         from app.infrastructure.database.models import Base
         Base.metadata.create_all(bind=resolved_container.sqlite_engine)
         
+        # Start background folder watcher for dynamic document ingestion
+        if settings.app_env != "testing":
+            from app.infrastructure.document_processing.watcher import start_folder_watcher
+            start_folder_watcher(resolved_container)
+
         app.state.container = resolved_container
         yield
         resolved_container.logger.info("application_stopping")

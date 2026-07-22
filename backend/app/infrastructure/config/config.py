@@ -51,6 +51,16 @@ class Settings(BaseSettings):
         default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000", "http://127.0.0.1:3000"]
     )
     log_directory: Path = Path("logs")
+    reranker_type: str = "local"
+    reranker_model: str = ""
+
+    # ── Advanced AI feature flags (can be toggled via env) ────────────────────
+    enable_query_rewriting: bool = True
+    enable_verification: bool = True
+    enable_hallucination_detection: bool = True
+    enable_followup_questions: bool = True
+    enable_multi_doc_synthesis: bool = True
+    enable_adaptive_retrieval: bool = True
 
     @field_validator(
         "dataset_directory",
@@ -98,6 +108,15 @@ class Settings(BaseSettings):
         candidate = value.strip().upper()
         if candidate not in VALID_LOG_LEVELS:
             raise ValueError(f"log_level must be one of {sorted(VALID_LOG_LEVELS)}")
+        return candidate
+
+    @field_validator("reranker_type")
+    @classmethod
+    def _validate_reranker_type(cls, value: str) -> str:
+        candidate = value.strip().lower()
+        allowed = {"local", "ollama", "none", "cross-encoder"}
+        if candidate not in allowed:
+            raise ValueError(f"reranker_type must be one of {allowed}")
         return candidate
 
     @field_validator("api_host")

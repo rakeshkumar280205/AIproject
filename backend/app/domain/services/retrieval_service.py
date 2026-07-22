@@ -18,5 +18,6 @@ class RetrievalService(Protocol):
         question: str,
         top_k: int | None = None,
         metadata_filter: dict[str, str] | None = None,
+        collection: str = "Engineering",
     ) -> RetrievalResponse:
         """Return structured ranked sources for a question."""

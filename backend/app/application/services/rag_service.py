@@ -1,12 +1,15 @@
-"""Application service that orchestrates retrieval, prompting, and Qwen generation."""
+"""Application service that orchestrates retrieval, prompting, and Qwen generation with conversation memory."""
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from statistics import fmean
 from time import perf_counter
 from typing import Any, Generator
+
+from sqlalchemy import select
 
 from app.application.services.cache_service import RAGResponseCache
 from app.application.services.llm_service import OllamaLLMService
@@ -33,29 +36,117 @@ from app.domain.services.rag_service import RAGService as RAGServiceProtocol
 
 @dataclass(slots=True)
 class Qwen3RAGService(RAGServiceProtocol):
-    """Orchestrate full RAG workflow with detailed performance profiling, multi-factor confidence, and caching."""
+    """Orchestrate full RAG workflow with performance profiling, multi-factor confidence, caching, and memory."""
 
     retrieval_service: VectorRetrievalService
     prompt_builder: Qwen3PromptBuilder
     llm_service: OllamaLLMService
     cache_service: RAGResponseCache | None = None
     logger: Any | None = None
+    session_factory: Any | None = None
 
     def __post_init__(self) -> None:
         self._logger = self.logger or get_logger(service="rag")
+
+    def _load_memory(self, chat_id: str | None) -> str:
+        """Fetch running conversation summary from SQLite DB."""
+        if not chat_id or not self.session_factory:
+            return ""
+        try:
+            from app.infrastructure.database.models import ChatORM
+            with self.session_factory() as session:
+                chat = session.get(ChatORM, chat_id)
+                if chat and chat.memory_summary:
+                    return f"Summary of conversation memory so far:\n{chat.memory_summary}\n\n"
+        except Exception as e:
+            if self._logger:
+                self._logger.warning(f"Failed to load conversation memory: {e}")
+        return ""
+
+    def _save_messages_and_summarize(
+        self,
+        chat_id: str | None,
+        question: str,
+        answer: str,
+        sources: tuple[Any, ...],
+        confidence: float,
+        latency: float,
+    ) -> None:
+        """Persist message exchange in history and compile a running summary if threshold is crossed."""
+        if not chat_id or not self.session_factory:
+            return
+        try:
+            from app.infrastructure.database.models import ChatORM, MessageORM, UserORM
+
+            sources_list = []
+            for s in sources:
+                sources_list.append({
+                    "chunk_id": str(getattr(s, "chunk_id", "")),
+                    "filename": str(getattr(s, "filename", "")),
+                    "page_number": int(getattr(s, "page_number", 0)),
+                })
+            sources_json = json.dumps(sources_list)
+
+            with self.session_factory() as session:
+                chat = session.get(ChatORM, chat_id)
+                if not chat:
+                    # Fallback user if none registered
+                    user = session.scalars(select(UserORM).limit(1)).first()
+                    user_id = user.id if user else 9999
+                    chat = ChatORM(id=chat_id, user_id=user_id, collection_name="Engineering")
+                    session.add(chat)
+                    session.flush()
+
+                # Add User message
+                session.add(MessageORM(chat_id=chat_id, role="user", content=question))
+
+                # Add Assistant response
+                session.add(
+                    MessageORM(
+                        chat_id=chat_id,
+                        role="assistant",
+                        content=answer,
+                        sources_json=sources_json,
+                        confidence_score=confidence,
+                        latency_seconds=latency,
+                    )
+                )
+                session.commit()
+
+                # Synthesize memory summary if exchange count exceeds 6 (3 turns)
+                messages = session.scalars(
+                    select(MessageORM).where(MessageORM.chat_id == chat_id).order_by(MessageORM.created_at.asc())
+                ).all()
+
+                if len(messages) > 6:
+                    history_text = "\n".join([f"{m.role.upper()}: {m.content}" for m in messages])
+                    summary_prompt = (
+                        "You are an expert conversation memory compressor. "
+                        "Synthesize the key points and facts from the conversation history below into a concise summary. "
+                        "Retain crucial details and state changes. Keep it short (max 200 words).\n\n"
+                        f"Conversation History:\n{history_text}\n\n"
+                        "Memory Summary:"
+                    )
+                    summary_resp = self.llm_service.generate(prompt=summary_prompt, system_prompt="")
+                    chat.memory_summary = summary_resp.response.strip()
+                    session.commit()
+        except Exception as e:
+            if self._logger:
+                self._logger.exception(f"Failed to save messages and compile summary: {e}")
 
     def answer(
         self,
         question: str,
         metadata_filter: dict[str, str] | None = None,
         top_k: int | None = None,
+        collection: str = "Engineering",
+        chat_id: str | None = None,
     ) -> RAGResponse:
         """Generate a grounded answer and return supporting sources with full latency instrumentation."""
-
         self._validate_question(question)
         start_total = perf_counter()
         RAG_PROMPT_SIZE_CHARS.observe(len(question))
-        rag_logger = self._logger.bind(question=question)
+        rag_logger = self._logger.bind(question=question, collection=collection, chat_id=chat_id)
         rag_logger.info("rag_started")
 
         cleaned_question = question.strip().lower().rstrip("!?.")
@@ -106,6 +197,9 @@ class Qwen3RAGService(RAGServiceProtocol):
             else:
                 RAG_CACHE_MISSES_TOTAL.inc()
 
+        # Load conversation memory summary
+        memory_prefix = self._load_memory(chat_id)
+
         try:
             # Step 1: Embedding & Vector Retrieval
             t_retrieval_start = perf_counter()
@@ -113,6 +207,7 @@ class Qwen3RAGService(RAGServiceProtocol):
                 question=question,
                 top_k=top_k,
                 metadata_filter=metadata_filter,
+                collection=collection,
             )
             retrieval_time = round(perf_counter() - t_retrieval_start, 4)
 
@@ -121,11 +216,14 @@ class Qwen3RAGService(RAGServiceProtocol):
             prompt_bundle = self.prompt_builder.build(retrieval)
             prompt_build_time = round(perf_counter() - t_prompt_start, 4)
 
+            # Prepended memory context
+            system_prompt = memory_prefix + prompt_bundle.system_prompt
+
             # Step 3: LLM Generation
             t_llm_start = perf_counter()
             llm_response = self.llm_service.generate(
                 prompt=prompt_bundle.user_prompt,
-                system_prompt=prompt_bundle.system_prompt,
+                system_prompt=system_prompt,
             )
             llm_gen_time = round(perf_counter() - t_llm_start, 4)
         except Exception:
@@ -140,7 +238,7 @@ class Qwen3RAGService(RAGServiceProtocol):
         RAG_PROMPT_BUILD_LATENCY_SECONDS.observe(prompt_build_time)
         RAG_GENERATION_LATENCY_SECONDS.observe(llm_gen_time)
         RAG_TOTAL_LATENCY_SECONDS.observe(total_time)
-        RAG_CONTEXT_SIZE_CHARS.observe(len(prompt_bundle.context_text))
+        RAG_CONTEXT_SIZE_CHARS.observe(sum(len(s.text) for s in retrieval.sources))
 
         token_count = max(1, len(answer.split()))
         if llm_gen_time > 0:
@@ -169,7 +267,7 @@ class Qwen3RAGService(RAGServiceProtocol):
             model=prompt_bundle.model,
         )
 
-        # Structured performance profiling output as required
+        # Structured performance profiling output
         self._logger.info(
             f"Retrieval: {retrieval_time:.2f} s | "
             f"Prompt Build: {prompt_build_time:.2f} s | "
@@ -181,6 +279,16 @@ class Qwen3RAGService(RAGServiceProtocol):
         if self.cache_service and not self._is_unavailable_answer(answer):
             self.cache_service.set(question, metadata_filter, response)
 
+        # Persist messages and update conversation memory
+        self._save_messages_and_summarize(
+            chat_id=chat_id,
+            question=question,
+            answer=answer,
+            sources=retrieval.sources,
+            confidence=confidence_score,
+            latency=total_time,
+        )
+
         return response
 
     def answer_stream(
@@ -188,9 +296,10 @@ class Qwen3RAGService(RAGServiceProtocol):
         question: str,
         metadata_filter: dict[str, str] | None = None,
         top_k: int | None = None,
+        collection: str = "Engineering",
+        chat_id: str | None = None,
     ) -> Generator[dict[str, Any], None, None]:
-        """Yield SSE event structures for real-time response streaming."""
-
+        """Yield SSE event structures for real-time response streaming with conversation memory."""
         self._validate_question(question)
         start_total = perf_counter()
         RAG_PROMPT_SIZE_CHARS.observe(len(question))
@@ -212,7 +321,12 @@ class Qwen3RAGService(RAGServiceProtocol):
 
             # Step 1: Retrieval
             t_retrieval_start = perf_counter()
-            retrieval = self.retrieval_service.retrieve(question=question, top_k=top_k, metadata_filter=metadata_filter)
+            retrieval = self.retrieval_service.retrieve(
+                question=question,
+                top_k=top_k,
+                metadata_filter=metadata_filter,
+                collection=collection,
+            )
             retrieval_time = round(perf_counter() - t_retrieval_start, 4)
 
             # Step 2: Prompt Build
@@ -247,6 +361,10 @@ class Qwen3RAGService(RAGServiceProtocol):
                 },
             }
 
+            # Load memory prefix
+            memory_prefix = self._load_memory(chat_id)
+            system_prompt = memory_prefix + prompt_bundle.system_prompt
+
             # Step 3: Stream LLM Generation
             t_llm_start = perf_counter()
             collected_tokens: list[str] = []
@@ -254,7 +372,7 @@ class Qwen3RAGService(RAGServiceProtocol):
 
             for token in self.llm_service.stream_tokens(
                 prompt=prompt_bundle.user_prompt,
-                system_prompt=prompt_bundle.system_prompt,
+                system_prompt=system_prompt,
             ):
                 if not first_token_recorded:
                     ttft = perf_counter() - t_llm_start
@@ -273,7 +391,7 @@ class Qwen3RAGService(RAGServiceProtocol):
             RAG_PROMPT_BUILD_LATENCY_SECONDS.observe(prompt_build_time)
             RAG_GENERATION_LATENCY_SECONDS.observe(llm_gen_time)
             RAG_TOTAL_LATENCY_SECONDS.observe(total_time)
-            RAG_CONTEXT_SIZE_CHARS.observe(len(prompt_bundle.context_text))
+            RAG_CONTEXT_SIZE_CHARS.observe(sum(len(s.text) for s in retrieval.sources))
 
             token_count = max(1, len(collected_tokens))
             if llm_gen_time > 0:
@@ -304,6 +422,16 @@ class Qwen3RAGService(RAGServiceProtocol):
                     "is_cached": False,
                 },
             }
+
+            # Save chat details to database and update conversation memory
+            self._save_messages_and_summarize(
+                chat_id=chat_id,
+                question=question,
+                answer=full_answer,
+                sources=retrieval.sources,
+                confidence=confidence_score,
+                latency=total_time,
+            )
         finally:
             RAG_STREAMING_SESSIONS_ACTIVE.dec()
 

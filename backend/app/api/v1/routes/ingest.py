@@ -11,6 +11,8 @@ from fastapi.concurrency import run_in_threadpool
 from app.api.dependencies import get_container
 from app.api.schemas import IngestResponseDocumentSchema, IngestResponseSchema
 from app.application.container import AppContainer
+from app.core.security import require_role
+from app.infrastructure.database.models import UserORM
 
 router = APIRouter(tags=["ingest"])
 
@@ -18,6 +20,8 @@ router = APIRouter(tags=["ingest"])
 @router.post("/ingest", response_model=IngestResponseSchema, summary="Ingest a PDF document")
 async def ingest_pdf(
     file: UploadFile = File(...),
+    collection: str = "Engineering",
+    current_user: UserORM = Depends(require_role(["Admin", "Engineer"])),
     container: AppContainer = Depends(get_container),
 ) -> IngestResponseSchema:
     """Upload a PDF, persist it locally, and ingest it into the knowledge base."""
@@ -38,7 +42,7 @@ async def ingest_pdf(
             raise HTTPException(status_code=400, detail="Uploaded file is empty")
 
         await run_in_threadpool(target_path.write_bytes, contents)
-        document_record = await run_in_threadpool(container.ingestion_service.ingest_pdf, target_path)
+        document_record = await run_in_threadpool(container.ingestion_service.ingest_pdf, target_path, collection)
     finally:
         await file.close()
 

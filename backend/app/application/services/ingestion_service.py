@@ -53,11 +53,11 @@ class DocumentIngestionService(IngestionServiceProtocol):
     def __post_init__(self) -> None:
         self._logger = self.logger or get_ingestion_logger(service="ingestion_service")
 
-    def ingest_pdf(self, pdf_path: Path) -> DocumentRecord:
+    def ingest_pdf(self, pdf_path: Path, collection: str = "Engineering") -> DocumentRecord:
         """Ingest a PDF and return a strongly typed document summary."""
 
         self._validate_input(pdf_path)
-        ingest_logger = self._logger.bind(pdf_path=str(pdf_path), filename=pdf_path.name)
+        ingest_logger = self._logger.bind(pdf_path=str(pdf_path), filename=pdf_path.name, collection=collection)
         ingest_logger.info("ingestion_started")
 
         pdf_bytes_hash = self._sha256(pdf_path)
@@ -73,6 +73,7 @@ class DocumentIngestionService(IngestionServiceProtocol):
                         page_count=pdf_result.metadata.page_count,
                         chunk_count=0,
                         status="processing",
+                        collection=collection,
                     )
                     self.document_repository.add(document_row, session=session, commit=False)
 
@@ -82,7 +83,7 @@ class DocumentIngestionService(IngestionServiceProtocol):
 
                     embeddings = self._generate_embeddings([chunk.text for chunk in chunks])
                     vector_records = self._build_vector_records(chunks, embeddings)
-                    stored_vector_ids = list(self.vector_store.add(vector_records))
+                    stored_vector_ids = list(self.vector_store.add(vector_records, collection=collection))
 
                     chunk_rows = [
                         ChunkORM(
@@ -114,7 +115,7 @@ class DocumentIngestionService(IngestionServiceProtocol):
         except Exception as exc:
             if stored_vector_ids:
                 try:
-                    self.vector_store.delete(stored_vector_ids)
+                    self.vector_store.delete(stored_vector_ids, collection=collection)
                     ingest_logger.bind(vector_count=len(stored_vector_ids)).warning(
                         "vector_store_compensation_applied"
                     )

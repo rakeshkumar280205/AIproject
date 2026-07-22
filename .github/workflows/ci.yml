@@ -1,0 +1,355 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# .github/workflows/ci.yml
+# Enterprise Knowledge Assistant — CI/CD Pipeline
+#
+# Triggers:
+#   • Every push and PR to main
+#   • Manual dispatch (workflow_dispatch)
+#
+# Jobs:
+#   1. lint-backend      — ruff + black check
+#   2. lint-frontend     — tsc type check
+#   3. test-backend      — pytest + coverage (≥ 85%)
+#   4. test-frontend     — vitest run + coverage
+#   5. build-docker      — build both images, smoke-test startup
+#   6. push-images       — push to GHCR (main branch only)
+#   7. deploy            — SSH remote deploy (main branch only, optional)
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_BACKEND: ghcr.io/${{ github.repository_owner }}/eka-backend
+  IMAGE_FRONTEND: ghcr.io/${{ github.repository_owner }}/eka-frontend
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+
+# Cancel in-progress runs for the same branch on new push
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  # ── 1. Backend linting ─────────────────────────────────────────────────────
+  lint-backend:
+    name: Lint — Backend (ruff + black)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install linting tools
+        run: pip install ruff black
+
+      - name: ruff check
+        run: ruff check app/
+
+      - name: black --check
+        run: black --check app/
+
+  # ── 2. Frontend type check ────────────────────────────────────────────────
+  lint-frontend:
+    name: Lint — Frontend (tsc)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install deps
+        run: npm ci
+
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+
+  # ── 3. Backend tests ──────────────────────────────────────────────────────
+  test-backend:
+    name: Test — Backend (pytest ≥ 85% coverage)
+    runs-on: ubuntu-latest
+    needs: [lint-backend]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        working-directory: backend
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-cov pytest-asyncio httpx
+
+      - name: Run pytest with coverage
+        env:
+          APP_ENV: testing
+          OLLAMA_BASE_URL: http://localhost:11434
+          CHROMA_PERSIST_DIRECTORY: /tmp/chroma_test
+          SQLITE_DATABASE_PATH: /tmp/test.db
+          SECRET_KEY: test-secret-key-for-ci-only
+        run: |
+          pytest tests/ \
+            --cov=backend/app \
+            --cov-report=xml:coverage-backend.xml \
+            --cov-report=term-missing \
+            --cov-fail-under=85 \
+            -v
+
+      - name: Upload coverage report
+        uses: codecov/codecov-action@v5
+        with:
+          files: coverage-backend.xml
+          flags: backend
+          name: backend-coverage
+          fail_ci_if_error: false
+
+      - name: Archive coverage HTML
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-coverage-html
+          path: htmlcov/
+          retention-days: 7
+
+  # ── 4. Frontend tests ─────────────────────────────────────────────────────
+  test-frontend:
+    name: Test — Frontend (vitest + coverage)
+    runs-on: ubuntu-latest
+    needs: [lint-frontend]
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Run vitest with coverage
+        run: npm run test:coverage
+
+      - name: Upload coverage report
+        uses: codecov/codecov-action@v5
+        with:
+          files: frontend/coverage/lcov.info
+          flags: frontend
+          name: frontend-coverage
+          fail_ci_if_error: false
+
+  # ── 5. Docker image build & smoke test ────────────────────────────────────
+  build-docker:
+    name: Build — Docker images
+    runs-on: ubuntu-latest
+    needs: [test-backend, test-frontend]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          target: runtime
+          push: false
+          tags: eka-backend:ci
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+          load: true
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          target: runtime
+          push: false
+          tags: eka-frontend:ci
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+          load: true
+
+      - name: Smoke-test backend image (starts and healthcheck passes)
+        run: |
+          docker run -d --name eka-backend-smoke \
+            -e APP_ENV=testing \
+            -e SECRET_KEY=ci-smoke-test-key \
+            -e SQLITE_DATABASE_PATH=/tmp/test.db \
+            -e CHROMA_PERSIST_DIRECTORY=/tmp/chroma \
+            -e OLLAMA_BASE_URL=http://localhost:11434 \
+            -p 8000:8000 \
+            eka-backend:ci
+
+          # Wait up to 60s for the container health check
+          for i in $(seq 1 12); do
+            STATUS=$(docker inspect --format='{{.State.Health.Status}}' eka-backend-smoke 2>/dev/null || echo "starting")
+            echo "Attempt $i: $STATUS"
+            if [ "$STATUS" = "healthy" ]; then
+              echo "Backend container is healthy!"
+              break
+            fi
+            if [ "$STATUS" = "unhealthy" ]; then
+              docker logs eka-backend-smoke
+              exit 1
+            fi
+            sleep 5
+          done
+
+          docker rm -f eka-backend-smoke || true
+
+      - name: Smoke-test frontend image
+        run: |
+          docker run -d --name eka-frontend-smoke -p 3000:80 eka-frontend:ci
+          sleep 5
+          curl -f http://localhost:3000/ || (docker logs eka-frontend-smoke && exit 1)
+          docker rm -f eka-frontend-smoke
+
+  # ── 6. Push to GitHub Container Registry ──────────────────────────────────
+  push-images:
+    name: Push — GHCR (main branch)
+    runs-on: ubuntu-latest
+    needs: [build-docker]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata — backend
+        id: meta-backend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_BACKEND }}
+          tags: |
+            type=sha,prefix=sha-,format=short
+            type=raw,value=latest
+
+      - name: Extract Docker metadata — frontend
+        id: meta-frontend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_FRONTEND }}
+          tags: |
+            type=sha,prefix=sha-,format=short
+            type=raw,value=latest
+
+      - name: Build & push backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          target: runtime
+          push: true
+          tags: ${{ steps.meta-backend.outputs.tags }}
+          labels: ${{ steps.meta-backend.outputs.labels }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Build & push frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          target: runtime
+          push: true
+          tags: ${{ steps.meta-frontend.outputs.tags }}
+          labels: ${{ steps.meta-frontend.outputs.labels }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+      - name: Output image digests
+        run: |
+          echo "Backend pushed to: ${{ env.IMAGE_BACKEND }}:latest"
+          echo "Frontend pushed to: ${{ env.IMAGE_FRONTEND }}:latest"
+
+  # ── 7. Deploy (placeholder — configure SSH_HOST + SSH_KEY secrets) ────────
+  deploy:
+    name: Deploy — Remote Server
+    runs-on: ubuntu-latest
+    needs: [push-images]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    environment: production
+    # Requires GitHub secrets:
+    #   DEPLOY_HOST     — SSH host (IP or hostname)
+    #   DEPLOY_USER     — SSH username
+    #   DEPLOY_SSH_KEY  — private SSH key (ed25519 recommended)
+    #   DEPLOY_PATH     — remote path to the project (e.g. /opt/eka)
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            set -e
+            cd ${{ secrets.DEPLOY_PATH }}
+
+            # Pull latest images from GHCR
+            echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+            docker compose pull backend frontend
+
+            # Rolling restart (zero-downtime with health checks)
+            docker compose up -d --no-build backend frontend
+
+            # Verify health
+            sleep 15
+            docker compose ps
+            docker compose exec -T backend curl -f http://localhost:8000/api/v1/health
+
+            echo "Deployment successful!"

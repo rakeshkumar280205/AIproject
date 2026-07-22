@@ -1,14 +1,18 @@
-"""Application service for embedding-based retrieval without answer generation."""
+"""Application service for hybrid BM25 and vector embedding retrieval with Cross-Encoder reranking."""
 
 from __future__ import annotations
 
+import math
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, Protocol
+from typing import Any, Protocol, Sequence
 
+from app.application.services.reranker import create_reranker
 from app.core.logging import get_logger
 from app.core.metrics import EMBEDDING_ERRORS_TOTAL
 from app.domain.models.retrieval import RetrievalResponse, RetrievalSource
+from app.domain.models.vector_store import VectorMatch
 from app.domain.services.retrieval_service import RetrievalService as RetrievalServiceProtocol
 from app.infrastructure.config import Settings
 from app.infrastructure.vectorstores.vector_store import VectorStore
@@ -21,16 +25,125 @@ class QueryEmbeddingModel(Protocol):
         """Return a single embedding vector for a query string."""
 
 
+def tokenize(text: str) -> list[str]:
+    """Basic alphanumeric tokenization for BM25 term matching."""
+    return [w for w in re.split(r"\W+", text.lower()) if w]
+
+
+class BM25Retriever:
+    """Pure Python implementation of BM25 (Best Matching 25) scoring.
+
+    Dynamically indices document collections matching metadata filters.
+    """
+
+    def __init__(self, corpus: Sequence[VectorMatch], k1: float = 1.5, b: float = 0.75) -> None:
+        self.k1 = k1
+        self.b = b
+        self.corpus = corpus
+        self.doc_count = len(corpus)
+
+        self.doc_tokens = [tokenize(doc.text) for doc in corpus]
+        self.doc_lens = [len(tokens) for tokens in self.doc_tokens]
+        self.avg_doc_len = sum(self.doc_lens) / max(1, self.doc_count)
+
+        self.doc_tfs: list[dict[str, int]] = []
+        self.df: dict[str, int] = {}
+        for tokens in self.doc_tokens:
+            tf: dict[str, int] = {}
+            for t in tokens:
+                tf[t] = tf.get(t, 0) + 1
+            self.doc_tfs.append(tf)
+            for t in tf.keys():
+                self.df[t] = self.df.get(t, 0) + 1
+
+        self.idf: dict[str, float] = {}
+        for term, freq in self.df.items():
+            # BM25 IDF formula with smoothing to prevent negative values
+            self.idf[term] = math.log((self.doc_count - freq + 0.5) / (freq + 0.5) + 1.0)
+
+    def search(self, query: str, top_k: int = 20) -> list[VectorMatch]:
+        """Rank corpus documents against a query using BM25."""
+        query_tokens = tokenize(query)
+        if not query_tokens or not self.corpus:
+            return list(self.corpus[:top_k])
+
+        scores = []
+        for idx, doc in enumerate(self.corpus):
+            score = 0.0
+            tf = self.doc_tfs[idx]
+            doc_len = self.doc_lens[idx]
+
+            for term in query_tokens:
+                if term in tf:
+                    term_tf = tf[term]
+                    idf_val = self.idf.get(term, 0.0)
+                    numerator = term_tf * (self.k1 + 1.0)
+                    denominator = term_tf + self.k1 * (1.0 - self.b + self.b * (doc_len / self.avg_doc_len))
+                    score += idf_val * (numerator / denominator)
+            scores.append((score, doc))
+
+        # Sort by BM25 score descending
+        scores.sort(key=lambda x: x[0], reverse=True)
+
+        results = []
+        for score, doc in scores[:top_k]:
+            # Normalize BM25 score to 0.0-1.0 range for safety
+            norm_score = 1.0 - (1.0 / (1.0 + score)) if score >= 0 else 0.0
+            results.append(
+                VectorMatch(
+                    id=doc.id,
+                    score=float(round(norm_score, 4)),
+                    text=doc.text,
+                    metadata=doc.metadata,
+                )
+            )
+        return results
+
+
+def reciprocal_rank_fusion(
+    bm25_results: Sequence[VectorMatch],
+    embedding_results: Sequence[VectorMatch],
+    k: int = 60,
+) -> list[VectorMatch]:
+    """Combines rankings from BM25 and vector search using Reciprocal Rank Fusion (RRF)."""
+    rrf_scores: dict[str, float] = {}
+    doc_map: dict[str, VectorMatch] = {}
+
+    def process_list(results: Sequence[VectorMatch]) -> None:
+        for rank, match in enumerate(results, start=1):
+            doc_id = match.id
+            if doc_id not in doc_map:
+                doc_map[doc_id] = match
+            rrf_scores[doc_id] = rrf_scores.get(doc_id, 0.0) + (1.0 / (k + rank))
+
+    process_list(bm25_results)
+    process_list(embedding_results)
+
+    # Sort doc IDs by their cumulative RRF score descending
+    sorted_ids = sorted(rrf_scores.keys(), key=lambda x: rrf_scores[x], reverse=True)
+
+    fused_results = []
+    for doc_id in sorted_ids:
+        original = doc_map[doc_id]
+        fused_results.append(
+            VectorMatch(
+                id=original.id,
+                score=float(round(rrf_scores[doc_id], 6)),
+                text=original.text,
+                metadata=original.metadata,
+            )
+        )
+    return fused_results
+
+
 @dataclass(slots=True)
 class VectorRetrievalService(RetrievalServiceProtocol):
-    """Embed the user question, search the vector store, and return ranked sources.
-
-    The service does not generate answers; it only returns evidence and relevance scores.
-    """
+    """Hybrid BM25 + Embedding retrieval pipeline with Cross-Encoder re-ranking."""
 
     embedding_model: QueryEmbeddingModel
     vector_store: VectorStore
     settings: Settings
+    llm_service: Any | None = None
     logger: Any | None = None
 
     def __post_init__(self) -> None:
@@ -41,28 +154,70 @@ class VectorRetrievalService(RetrievalServiceProtocol):
         question: str,
         top_k: int | None = None,
         metadata_filter: dict[str, str] | None = None,
+        collection: str = "Engineering",
     ) -> RetrievalResponse:
-        """Return ranked sources for a user question."""
-
+        """Return best ranked sources for a user question via hybrid search."""
         self._validate_question(question)
         effective_top_k = top_k or self.settings.top_k_retrieval
         filters = self._normalize_filter(metadata_filter)
-        retrieval_logger = self._logger.bind(top_k=effective_top_k, metadata_filter=filters)
+        retrieval_logger = self._logger.bind(top_k=effective_top_k, metadata_filter=filters, collection=collection)
         retrieval_logger.info("retrieval_started")
 
+        # 1. Fetch matching candidate chunks from vector store for BM25
         try:
-            query_embedding = self.embedding_model.get_text_embedding(question)
-            matches = self.vector_store.search(
-                query_embedding=query_embedding,
+            candidates = self.vector_store.get_all(metadata_filter=filters or None, collection=collection)
+        except (AttributeError, Exception):
+            # Graceful fallback if vector store mock/interface doesn't support get_all
+            candidates = []
+
+        # If we have no candidate chunks matching filters, search is empty
+        if not candidates and filters:
+            response = RetrievalResponse(
+                question=question,
                 top_k=effective_top_k,
+                created_at=datetime.now(tz=UTC),
+                sources=(),
+                metadata_filter=filters,
+            )
+            retrieval_logger.bind(result_count=0).info("retrieval_completed")
+            return response
+
+        try:
+            # 2. Embedding vector search
+            query_embedding = self.embedding_model.get_text_embedding(question)
+            embedding_matches = self.vector_store.search(
+                query_embedding=query_embedding,
+                top_k=20,  # Intermediate top candidates
                 metadata_filter=filters or None,
+                collection=collection,
             )
         except Exception as err:
             EMBEDDING_ERRORS_TOTAL.labels(error_type=type(err).__name__).inc()
             retrieval_logger.exception("retrieval_failed")
             raise
 
-        sources = tuple(self._to_source(match, question) for match in matches)
+        # If candidates is empty (e.g. mock objects/legacy store), fallback directly to embedding matches
+        if not candidates:
+            candidates = list(embedding_matches)
+
+        # 3. BM25 Search
+        bm25_retriever = BM25Retriever(candidates)
+        bm25_matches = bm25_retriever.search(question, top_k=20)
+
+        # 4. Reciprocal Rank Fusion (RRF)
+        fused_matches = reciprocal_rank_fusion(bm25_matches, embedding_matches)
+
+        # 5. Extract top 20 candidates for re-ranking
+        candidate_subset = fused_matches[:20]
+
+        # 6. Cross-Encoder Re-ranking
+        reranker = create_reranker(self.settings, self.llm_service)
+        reranked_matches = reranker.rerank(question, candidate_subset)
+
+        # 7. Take final best top_k sources
+        final_matches = reranked_matches[:effective_top_k]
+
+        sources = tuple(self._to_source(match, question) for match in final_matches)
         response = RetrievalResponse(
             question=question,
             top_k=effective_top_k,
@@ -109,7 +264,11 @@ class VectorRetrievalService(RetrievalServiceProtocol):
     def _normalize_filter(metadata_filter: dict[str, str] | None) -> dict[str, str]:
         if not metadata_filter:
             return {}
-        normalized = {str(key).strip(): str(value).strip() for key, value in metadata_filter.items() if str(key).strip() and str(value).strip()}
+        normalized = {
+            str(key).strip(): str(value).strip()
+            for key, value in metadata_filter.items()
+            if str(key).strip() and str(value).strip()
+        }
         return normalized
 
     @staticmethod

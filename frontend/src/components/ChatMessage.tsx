@@ -1,25 +1,33 @@
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { Copy, Check, Bot, UserRound, RefreshCw, Zap, Clock, AlertTriangle } from 'lucide-react'
+import { Copy, Check, Bot, UserRound, RefreshCw, Zap, Clock, AlertTriangle, Terminal } from 'lucide-react'
 import { useState } from 'react'
 
 import { LoadingDots } from '@/components/LoadingDots'
 import { SourceCitations } from '@/components/SourceCitations'
-import type { ChatMessage as ChatMessageType } from '@/types/chat'
+import type { ChatMessage as ChatMessageType, SourceCitation } from '@/types/chat'
 
 interface ChatMessageProps {
   message: ChatMessageType
   onCopy: (content: string) => Promise<void>
   onRegenerate?: () => void
+  onSelectCitation?: (citation: SourceCitation) => void
 }
 
-export function ChatMessage({ message, onCopy, onRegenerate }: ChatMessageProps) {
+export function ChatMessage({ message, onCopy, onRegenerate, onSelectCitation }: ChatMessageProps) {
   const [copied, setCopied] = useState(false)
+  const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null)
 
   async function handleCopy(): Promise<void> {
     await onCopy(message.content)
     setCopied(true)
     window.setTimeout(() => setCopied(false), 1400)
+  }
+
+  async function handleCopyCode(codeText: string, id: string): Promise<void> {
+    await onCopy(codeText)
+    setCopiedCodeId(id)
+    window.setTimeout(() => setCopiedCodeId(null), 1400)
   }
 
   return (
@@ -101,7 +109,43 @@ export function ChatMessage({ message, onCopy, onRegenerate }: ChatMessageProps)
             </div>
           ) : message.role === 'assistant' && message.content ? (
             <div className="markdown prose prose-slate max-w-none dark:prose-invert">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  code({ className, children, ...props }) {
+                    const match = /language-(\w+)/.exec(className || '')
+                    const codeString = String(children).replace(/\n$/, '')
+                    const isBlock = codeString.includes('\n') || Boolean(match)
+                    const uniqueId = `code_${codeString.slice(0, 15).replace(/[^a-zA-Z]/g, '')}_${codeString.length}`
+                    
+                    return isBlock && match ? (
+                      <div className="my-4 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950 shadow-sm font-mono text-xs text-slate-900 dark:text-slate-100">
+                        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2.5 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-900/50 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                          <span className="flex items-center gap-1.5">
+                            <Terminal size={12} className="text-sky-500" />
+                            {match[1]}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyCode(codeString, uniqueId)}
+                            className="flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-slate-200 dark:hover:bg-slate-800 transition"
+                          >
+                            {copiedCodeId === uniqueId ? <Check size={11} /> : <Copy size={11} />}
+                            {copiedCodeId === uniqueId ? 'Copied' : 'Copy'}
+                          </button>
+                        </div>
+                        <div className="p-4 overflow-x-auto">
+                          <code className="bg-transparent p-0 text-slate-900 dark:text-slate-50">{children}</code>
+                        </div>
+                      </div>
+                    ) : (
+                      <code className="rounded-md bg-slate-100 dark:bg-slate-800 text-sky-600 dark:text-sky-400 px-1.5 py-0.5 font-mono text-[13px] font-semibold" {...props}>
+                        {children}
+                      </code>
+                    )
+                  }
+                }}
+              >
                 {message.content}
               </ReactMarkdown>
               {message.isStreaming && <span className="inline-block h-4 w-1.5 animate-pulse bg-sky-500" />}
@@ -137,7 +181,9 @@ export function ChatMessage({ message, onCopy, onRegenerate }: ChatMessageProps)
           </div>
         )}
 
-        {message.role === 'assistant' && <SourceCitations sources={message.sources} />}
+        {message.role === 'assistant' && (
+          <SourceCitations sources={message.sources} onSelectCitation={onSelectCitation} />
+        )}
       </div>
 
       {message.role === 'user' && (

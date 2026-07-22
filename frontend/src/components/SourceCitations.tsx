@@ -4,9 +4,10 @@ import type { SourceCitation } from '@/types/chat'
 
 interface SourceCitationsProps {
   sources: SourceCitation[]
+  onSelectCitation?: (citation: SourceCitation) => void
 }
 
-export function SourceCitations({ sources }: SourceCitationsProps) {
+export function SourceCitations({ sources, onSelectCitation }: SourceCitationsProps) {
   const [isExpanded, setIsExpanded] = useState(true)
   const [expandedChunkId, setExpandedChunkId] = useState<string | null>(null)
 
@@ -39,7 +40,10 @@ export function SourceCitations({ sources }: SourceCitationsProps) {
             return (
               <article
                 key={`${source.chunk_id}-${index}`}
-                className="flex flex-col justify-between rounded-xl border border-slate-200/70 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950"
+                onClick={() => onSelectCitation?.(source)}
+                className={`flex flex-col justify-between rounded-xl border border-slate-200/70 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950 ${
+                  onSelectCitation ? 'cursor-pointer hover:border-sky-500/50' : ''
+                }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -71,16 +75,27 @@ export function SourceCitations({ sources }: SourceCitationsProps) {
                   )}
 
                   <p className="mt-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                    {isFullShown ? source.text : source.chunk_preview || source.text.slice(0, 150) + '...'}
+                    {onSelectCitation
+                      ? source.chunk_preview || source.text.slice(0, 150) + '...'
+                      : isFullShown
+                        ? source.text
+                        : source.chunk_preview || source.text.slice(0, 150) + '...'}
                   </p>
                 </div>
 
                 <button
                   type="button"
-                  onClick={() => setExpandedChunkId(isFullShown ? null : `${source.chunk_id}-${index}`)}
+                  onClick={(e) => {
+                    if (onSelectCitation) {
+                      e.stopPropagation()
+                      onSelectCitation(source)
+                    } else {
+                      setExpandedChunkId(isFullShown ? null : `${source.chunk_id}-${index}`)
+                    }
+                  }}
                   className="mt-3 text-left text-[11px] font-medium text-sky-600 hover:underline dark:text-sky-400"
                 >
-                  {isFullShown ? 'Show Preview' : 'Expand full chunk'}
+                  {onSelectCitation ? 'View full citation' : isFullShown ? 'Show Preview' : 'Expand full chunk'}
                 </button>
               </article>
             )

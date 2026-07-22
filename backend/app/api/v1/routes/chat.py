@@ -1,4 +1,4 @@
-"""Chat endpoints for source-grounded answers (supporting blocking and SSE streaming)."""
+"""Chat endpoints for source-grounded answers with RBAC security and conversation memory support."""
 
 from __future__ import annotations
 
@@ -12,6 +12,8 @@ from fastapi.responses import StreamingResponse
 from app.api.dependencies import get_container
 from app.api.schemas import ChatRequestSchema, ChatResponseSchema, RetrievalSourceSchema
 from app.application.container import AppContainer
+from app.core.security import require_role
+from app.infrastructure.database.models import UserORM
 
 router = APIRouter(tags=["chat"])
 
@@ -19,9 +21,10 @@ router = APIRouter(tags=["chat"])
 @router.post("/chat", response_model=ChatResponseSchema, summary="Generate a grounded answer (Blocking)")
 async def chat(
     payload: ChatRequestSchema,
+    current_user: UserORM = Depends(require_role(["Admin", "Engineer", "Operator"])),
     container: AppContainer = Depends(get_container),
 ) -> ChatResponseSchema:
-    """Answer a question using retrieval, prompt building, and local Ollama model."""
+    """Answer a question using retrieval, prompt building, and local Ollama model (with role permission check)."""
 
     try:
         rag_response = await run_in_threadpool(
@@ -29,6 +32,8 @@ async def chat(
             payload.question,
             payload.metadata_filter,
             payload.top_k,
+            payload.collection,
+            payload.chat_id,
         )
     except ConnectionError as exc:
         raise HTTPException(
@@ -60,17 +65,20 @@ async def chat(
 @router.post("/chat/stream", summary="Generate a grounded answer (SSE Streaming)")
 async def chat_stream(
     payload: ChatRequestSchema,
+    current_user: UserORM = Depends(require_role(["Admin", "Engineer", "Operator"])),
     container: AppContainer = Depends(get_container),
 ) -> StreamingResponse:
     """Stream response tokens and source metadata via Server-Sent Events (SSE)."""
 
     async def event_generator() -> AsyncGenerator[str, None]:
         try:
-            # Yield events from synchronous generator using thread pool if needed, or iterate
+            # Yield events from synchronous generator using thread pool
             stream_gen = container.rag_service.answer_stream(
                 question=payload.question,
                 metadata_filter=payload.metadata_filter,
                 top_k=payload.top_k,
+                collection=payload.collection,
+                chat_id=payload.chat_id,
             )
             for item in stream_gen:
                 event_name = item.get("event", "message")
@@ -78,8 +86,7 @@ async def chat_stream(
                 yield f"event: {event_name}\ndata: {data_json}\n\n"
         except Exception as exc:
             container.logger.exception("Chat streaming failed")
-            err_payload = json.dumps({"error": str(exc), "detail": "Ollama or Vector Store connection issue"})
-            yield f"event: error\ndata: {err_payload}\n\n"
+            yield f"event: error\ndata: {json.dumps({'detail': str(exc)})}\n\n"
 
     return StreamingResponse(
         event_generator(),

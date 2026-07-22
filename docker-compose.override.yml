@@ -1,0 +1,61 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# docker-compose.override.yml — Development overrides
+#
+# Automatically merged with docker-compose.yml when you run:
+#   docker compose up
+#
+# Enables:
+#   • Source-code bind mounts for hot-reload (backend)
+#   • Direct port exposure for debugging (backend :8000, ollama :11434)
+#   • Debug logging and uvicorn --reload
+#   • No TLS requirement (plain HTTP on :8080 for fast iteration)
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── Backend: mount source for hot-reload ──────────────────────────────────
+  backend:
+    build:
+      target: builder           # Use builder stage (has all dev deps)
+    volumes:
+      - ./backend/app:/app/app  # Live source mount
+      - ./tests:/tests:ro       # Tests readable from container
+      - sqlite_data:/data/sqlite
+      - chroma_data:/data/chroma_db
+      - dataset_data:/data/dataset
+      - logs_data:/data/logs
+    environment:
+      APP_ENV: development
+      DEBUG: "true"
+      LOG_LEVEL: DEBUG
+    command:
+      - python
+      - -m
+      - uvicorn
+      - app.main:app
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8000"
+      - --reload
+      - --log-level
+      - debug
+    ports:
+      - "8000:8000"   # Expose backend directly for debugging / Swagger UI
+
+  # ── Ollama: expose port for local model management ───────────────────────
+  ollama:
+    ports:
+      - "11434:11434"   # Access via http://localhost:11434 for ollama CLI
+
+  # ── ChromaDB: expose port for direct inspection ──────────────────────────
+  chromadb:
+    ports:
+      - "8001:8000"     # Access via http://localhost:8001
+
+  # ── Nginx: also listen plain HTTP for dev convenience ────────────────────
+  nginx:
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:80"       # Plain HTTP alias for quick browser testing

@@ -37,10 +37,11 @@ class PrometheusMetricsMiddleware(BaseHTTPMiddleware):
             HTTP_REQUESTS_ACTIVE.dec()
 
             # Normalize endpoint path for low cardinality
+            from starlette.routing import Match
             endpoint = request.url.path
             for route in request.app.routes:
                 match, _ = route.matches(request.scope)
-                if match == route.MATCH_EXACT and hasattr(route, "path"):
+                if match == Match.FULL and hasattr(route, "path"):
                     endpoint = route.path
                     break
 

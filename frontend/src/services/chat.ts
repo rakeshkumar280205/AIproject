@@ -36,12 +36,18 @@ export async function streamChatRequest(
   callbacks: StreamChatCallbacks,
   signal?: AbortSignal,
 ): Promise<void> {
+  const token = localStorage.getItem('eka_access_token')
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Accept: 'text/event-stream',
+  }
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
   const response = await fetch('/api/v1/chat/stream', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'text/event-stream',
-    },
+    headers,
     body: JSON.stringify(payload),
     signal,
   })

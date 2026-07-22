@@ -15,6 +15,8 @@ export interface ChatRequest {
   question: string
   top_k?: number
   metadata_filter?: Record<string, string> | null
+  collection?: string
+  chat_id?: string
 }
 
 export interface ChatResponse {
@@ -55,6 +57,7 @@ export interface Conversation {
   createdAt: string
   updatedAt: string
   messages: ChatMessage[]
+  pinned?: boolean
 }
 
 export interface ChatHistoryState {

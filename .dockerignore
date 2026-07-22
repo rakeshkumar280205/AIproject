@@ -1,0 +1,62 @@
+# Enterprise Knowledge Assistant — Root .dockerignore
+# Applied to ALL docker build contexts that reference the root
+
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+.mypy_cache/
+.ruff_cache/
+
+# ── Node / Frontend ───────────────────────────────────────────────────────────
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+*.tsbuildinfo
+.npm/
+.eslintcache
+
+# ── Data / Secrets ────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.docker
+backend.db
+chroma_db/
+*.db-shm
+*.db-wal
+
+# ── Logs & transient files ────────────────────────────────────────────────────
+logs/
+*.log
+
+# ── Git & IDE ─────────────────────────────────────────────────────────────────
+.git/
+.gitignore
+.github/
+.vscode/
+.idea/
+
+# ── Test artifacts ────────────────────────────────────────────────────────────
+tests/
+evaluation_results.json
+evaluation_summary.csv
+evaluation_report.md
+retrieval_comparison_report.md
+ocr_benchmark_report.md
+scripts/
+docs/
+
+# ── OS files ──────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.suo

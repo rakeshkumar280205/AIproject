@@ -15,5 +15,7 @@ class RAGService(Protocol):
         question: str,
         metadata_filter: dict[str, str] | None = None,
         top_k: int | None = None,
+        collection: str = "Engineering",
+        chat_id: str | None = None,
     ) -> RAGResponse:
         """Generate an answer and return the supporting sources."""

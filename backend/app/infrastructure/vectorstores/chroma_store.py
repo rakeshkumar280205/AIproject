@@ -17,14 +17,26 @@ class ChromaVectorStore(VectorStore):
 
     def __init__(self, client: chromadb.PersistentClient, collection_name: str = "documents") -> None:
         self._client = client
-        self._collection = client.get_or_create_collection(name=collection_name, metadata={"hnsw:space": "cosine"})
+        # Default collection kept for backwards compatibility / initialization check
+        self._default_collection_name = collection_name
+        self._default_collection = client.get_or_create_collection(
+            name=collection_name, metadata={"hnsw:space": "cosine"}
+        )
 
-    def add(self, records: Sequence[VectorRecord]) -> Sequence[str]:
+    def _get_collection(self, collection: str) -> chromadb.Collection:
+        """Resolve a collection dynamically, normalizing to ChromaDB requirements."""
+        if collection == "Engineering" and self._default_collection_name != "documents":
+            return self._default_collection
+        normalized_name = f"documents_{collection.lower().strip()}"
+        return self._client.get_or_create_collection(name=normalized_name, metadata={"hnsw:space": "cosine"})
+
+    def add(self, records: Sequence[VectorRecord], collection: str = "Engineering") -> Sequence[str]:
         ids = [record.id for record in records]
         embeddings = [record.embedding for record in records]
         documents = [record.text for record in records]
         metadatas = [self._normalize_metadata(record.metadata) for record in records]
-        self._collection.add(ids=ids, embeddings=embeddings, documents=documents, metadatas=metadatas)
+        target_collection = self._get_collection(collection)
+        target_collection.add(ids=ids, embeddings=embeddings, documents=documents, metadatas=metadatas)
         return ids
 
     def search(
@@ -32,6 +44,7 @@ class ChromaVectorStore(VectorStore):
         query_embedding: Sequence[float],
         top_k: int,
         metadata_filter: dict[str, str] | None = None,
+        collection: str = "Engineering",
     ) -> Sequence[VectorMatch]:
         query_kwargs: dict[str, object] = {
             "query_embeddings": [list(query_embedding)],
@@ -41,7 +54,8 @@ class ChromaVectorStore(VectorStore):
         if metadata_filter:
             query_kwargs["where"] = self._normalize_metadata(metadata_filter)
 
-        result = self._collection.query(**query_kwargs)
+        target_collection = self._get_collection(collection)
+        result = target_collection.query(**query_kwargs)
         ids = result.get("ids", [[]])[0]
         distances = result.get("distances", [[]])[0]
         documents = result.get("documents", [[]])[0]
@@ -56,17 +70,19 @@ class ChromaVectorStore(VectorStore):
             matches.append(VectorMatch(id=str(record_id), score=score, text=text, metadata=metadata))
         return tuple(matches)
 
-    def update(self, records: Sequence[VectorRecord]) -> None:
+    def update(self, records: Sequence[VectorRecord], collection: str = "Engineering") -> None:
         ids = [record.id for record in records]
         embeddings = [record.embedding for record in records]
         documents = [record.text for record in records]
         metadatas = [self._normalize_metadata(record.metadata) for record in records]
-        self._collection.update(ids=ids, embeddings=embeddings, documents=documents, metadatas=metadatas)
+        target_collection = self._get_collection(collection)
+        target_collection.update(ids=ids, embeddings=embeddings, documents=documents, metadatas=metadatas)
 
     def delete(
         self,
         ids: Sequence[str] | None = None,
         metadata_filter: dict[str, str] | None = None,
+        collection: str = "Engineering",
     ) -> int:
         delete_kwargs: dict[str, object] = {}
         if ids:
@@ -77,15 +93,39 @@ class ChromaVectorStore(VectorStore):
         if not delete_kwargs:
             return 0
 
-        existing = self._collection.get(**delete_kwargs)
+        target_collection = self._get_collection(collection)
+        existing = target_collection.get(**delete_kwargs)
         deleted_count = len(existing.get("ids", [])) if isinstance(existing, dict) else 0
-        self._collection.delete(**delete_kwargs)
+        target_collection.delete(**delete_kwargs)
         return deleted_count
+
+    def get_all(
+        self,
+        metadata_filter: dict[str, str] | None = None,
+        collection: str = "Engineering",
+    ) -> Sequence[VectorMatch]:
+        get_kwargs: dict[str, object] = {
+            "include": ["documents", "metadatas"],
+        }
+        if metadata_filter:
+            get_kwargs["where"] = self._normalize_metadata(metadata_filter)
+
+        target_collection = self._get_collection(collection)
+        result = target_collection.get(**get_kwargs)
+        ids = result.get("ids", [])
+        documents = result.get("documents", [])
+        metadatas = result.get("metadatas", [])
+
+        matches: list[VectorMatch] = []
+        for index, record_id in enumerate(ids):
+            text = str(documents[index]) if index < len(documents) and documents[index] is not None else ""
+            metadata = self._stringify_metadata(metadatas[index] if index < len(metadatas) else None)
+            matches.append(VectorMatch(id=str(record_id), score=0.0, text=text, metadata=metadata))
+        return tuple(matches)
 
     @staticmethod
     def create(settings: Settings) -> "ChromaVectorStore":
         """Create a Chroma-backed store from application settings."""
-
         settings.chroma_persist_directory.mkdir(parents=True, exist_ok=True)
         chroma_settings = chromadb.config.Settings(anonymized_telemetry=False)
         client = chromadb.PersistentClient(path=str(settings.chroma_persist_directory), settings=chroma_settings)
@@ -113,5 +153,4 @@ class ChromaVectorStore(VectorStore):
 
 def create_chroma_vector_store(settings: Settings) -> ChromaVectorStore:
     """Factory used by dependency injection."""
-
     return ChromaVectorStore.create(settings)

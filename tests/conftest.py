@@ -86,7 +86,7 @@ class InMemoryVectorStore(VectorStore):
     def __init__(self) -> None:
         self.records: dict[str, VectorRecord] = {}
 
-    def add(self, records: Any) -> list[str]:
+    def add(self, records: Any, collection: str = "Engineering") -> list[str]:
         added_ids = []
         for record in records:
             self.records[record.id] = record
@@ -98,6 +98,7 @@ class InMemoryVectorStore(VectorStore):
         query_embedding: Any,
         top_k: int,
         metadata_filter: dict[str, str] | None = None,
+        collection: str = "Engineering",
     ) -> tuple[VectorMatch, ...]:
         matches = []
         for rec in self.records.values():
@@ -119,7 +120,7 @@ class InMemoryVectorStore(VectorStore):
             )
         return tuple(matches[:top_k])
 
-    def update(self, records: Any) -> None:
+    def update(self, records: Any, collection: str = "Engineering") -> None:
         for record in records:
             self.records[record.id] = record
 
@@ -127,6 +128,7 @@ class InMemoryVectorStore(VectorStore):
         self,
         ids: Any | None = None,
         metadata_filter: dict[str, str] | None = None,
+        collection: str = "Engineering",
     ) -> int:
         deleted = 0
         if ids:
@@ -148,6 +150,31 @@ class InMemoryVectorStore(VectorStore):
                 del self.records[rid]
                 deleted += 1
         return deleted
+
+    def get_all(
+        self,
+        metadata_filter: dict[str, str] | None = None,
+        collection: str = "Engineering",
+    ) -> list[VectorMatch]:
+        matches = []
+        for rec in self.records.values():
+            if metadata_filter:
+                match = True
+                for k, v in metadata_filter.items():
+                    if rec.metadata.get(k) != v:
+                        match = False
+                        break
+                if not match:
+                    continue
+            matches.append(
+                VectorMatch(
+                    id=rec.id,
+                    score=0.0,
+                    text=rec.text,
+                    metadata=rec.metadata,
+                )
+            )
+        return matches
 
 
 # --- Pytest Fixtures ---
@@ -258,6 +285,8 @@ def mock_container(
     )
 
     container = AppContainer(settings=test_settings)
+    container.__dict__["sqlite_engine"] = sqlite_engine
+    container.__dict__["sqlite_session_factory"] = sqlite_session_factory
     container.__dict__["pdf_reader_service"] = pdf_reader
     container.__dict__["chunk_service"] = chunk_service
     container.__dict__["document_repository"] = doc_repo

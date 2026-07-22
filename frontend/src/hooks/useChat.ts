@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { checkHealth, streamChatRequest } from '@/services/chat'
 import type { ChatMessage, Conversation, ChatHistoryState, SourceCitation } from '@/types/chat'
 
-const STORAGE_KEY = 'eka.chat.history.v1'
+const STORAGE_KEY = 'eka.chat.history.v2'
 const THEME_KEY = 'eka.theme.v1'
 
 function createId(): string {
@@ -63,6 +63,7 @@ export function useChat() {
   const [input, setInput] = useState('')
   const [isSending, setIsSending] = useState(false)
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null)
+  const [collection, setCollection] = useState('Engineering')
 
   const abortControllerRef = useRef<AbortController | null>(null)
 
@@ -172,7 +173,11 @@ export function useChat() {
 
       try {
         await streamChatRequest(
-          { question: trimmed },
+          {
+            question: trimmed,
+            collection,
+            chat_id: targetConvId,
+          },
           {
             onMetadata: (data) => {
               setConversations((current) =>
@@ -248,7 +253,7 @@ export function useChat() {
         abortControllerRef.current = null
       }
     },
-    [activeConversationId, isSending, stopGeneration],
+    [activeConversationId, isSending, stopGeneration, collection],
   )
 
   const regenerateAnswer = useCallback(
@@ -293,6 +298,61 @@ export function useChat() {
     return navigator.clipboard.writeText(value)
   }
 
+  function togglePin(conversationId: string): void {
+    setConversations((current) =>
+      current.map((c) => (c.id === conversationId ? { ...c, pinned: !c.pinned } : c))
+    )
+  }
+
+  function exportConversation(format: 'json' | 'markdown' = 'markdown'): void {
+    if (!activeConversation) return
+
+    let content = ''
+    let filename = ''
+    let mimeType = ''
+
+    if (format === 'json') {
+      content = JSON.stringify(activeConversation, null, 2)
+      filename = `conversation-${activeConversation.id.slice(0, 8)}.json`
+      mimeType = 'application/json'
+    } else {
+      const lines: string[] = [
+        `# ${activeConversation.title}`,
+        ``,
+        `_Exported on ${new Date().toLocaleString()}_`,
+        ``,
+        `---`,
+        ``,
+      ]
+      for (const msg of activeConversation.messages) {
+        lines.push(`## ${msg.role === 'user' ? '🧑 You' : '🤖 Assistant'}`)
+        lines.push(``)
+        lines.push(msg.content)
+        lines.push(``)
+        if (msg.sources && msg.sources.length > 0) {
+          lines.push(`**Sources:**`)
+          for (const s of msg.sources) {
+            lines.push(`- ${s.filename} (page ${s.page_number}, score ${s.relevance_score.toFixed(3)})`)
+          }
+          lines.push(``)
+        }
+        lines.push(`---`)
+        lines.push(``)
+      }
+      content = lines.join('\n')
+      filename = `conversation-${activeConversation.id.slice(0, 8)}.md`
+      mimeType = 'text/markdown'
+    }
+
+    const blob = new Blob([content], { type: mimeType })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   return {
     conversations,
     activeConversation,
@@ -301,6 +361,8 @@ export function useChat() {
     input,
     isSending,
     theme,
+    activeCollection: collection,
+    onCollectionChange: setCollection,
     setInput,
     submitQuestion,
     stopGeneration,
@@ -308,6 +370,8 @@ export function useChat() {
     startNewConversation,
     selectConversation,
     toggleTheme,
+    togglePin,
+    exportConversation,
     copyText,
   }
 }

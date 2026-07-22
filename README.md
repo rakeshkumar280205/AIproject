@@ -213,3 +213,305 @@ The application features a comprehensive, multi-layered automated testing suite 
 ### 4. End-to-End Playwright Automation (`tests/e2e/`)
 - **Full User Journey** (`chat_flow.spec.ts`): Automates opening app, uploading PDF documents, asking questions, verifying streaming response tokens, checking citations, and document deletion.
 
+---
+
+## 📊 Production Monitoring & Prometheus Observability
+
+The application features a production-grade Prometheus metrics instrumentation engine that exposes real-time application and pipeline performance metrics via `GET /metrics` and `GET /api/v1/metrics`.
+
+### 1. Prometheus Scraper Configuration
+Add the following job configuration to your `prometheus.yml`:
+```yaml
+scrape_configs:
+  - job_name: 'enterprise-knowledge-assistant'
+    scrape_interval: 15s
+    static_configs:
+      - targets: ['127.0.0.1:8000']
+```
+
+### 2. Available Metric Instruments
+
+| Metric | Type | Description |
+| :--- | :--- | :--- |
+| `http_requests_total` | `Counter` | Total HTTP requests by `method`, `endpoint`, and `status_code` |
+| `http_requests_active` | `Gauge` | In-flight active HTTP requests |
+| `http_request_duration_seconds` | `Histogram` | Total HTTP request latency in seconds |
+| `rag_retrieval_latency_seconds` | `Histogram` | Vector store similarity search latency |
+| `rag_prompt_build_latency_seconds` | `Histogram` | Prompt formatting and construction latency |
+| `rag_generation_latency_seconds` | `Histogram` | Ollama model response generation latency |
+| `rag_total_latency_seconds` | `Histogram` | End-to-end RAG pipeline latency |
+| `rag_first_token_latency_seconds` | `Histogram` | Time to First Token (TTFT) for SSE streaming |
+| `rag_cache_hits_total` | `Counter` | Number of cache hits from `RAGResponseCache` |
+| `rag_cache_misses_total` | `Counter` | Number of cache misses from `RAGResponseCache` |
+| `rag_streaming_sessions_active` | `Gauge` | Number of active concurrent SSE streaming sessions |
+| `rag_streaming_sessions_total` | `Counter` | Cumulative SSE streaming sessions started |
+| `ollama_errors_total` | `Counter` | Cumulative Ollama LLM errors labeled by `error_type` |
+| `embedding_errors_total` | `Counter` | Cumulative Ollama embedding generation errors |
+| `rag_tokens_per_sec` | `Summary` | Generation speed throughput in tokens per second |
+| `rag_context_size_chars` | `Histogram` | Length of context text retrieved from vector store |
+| `rag_prompt_size_chars` | `Histogram` | Length of user prompt input query |
+
+---
+
+## 🐳 Docker Deployment
+
+### Architecture
+
+```
+Internet ──► Nginx :80/:443 ──► FastAPI backend :8000
+                           ──► React frontend :80 (static)
+                    backend ──► Ollama :11434 (LLM)
+                           ──► ChromaDB :8000 (vector store)
+                           ──► SQLite volume
+```
+
+### Prerequisites
+
+| Requirement | Minimum Version | Notes |
+|-------------|----------------|-------|
+| Docker Engine | 24.x | [Install](https://docs.docker.com/engine/install/) |
+| Docker Compose | v2.x | Bundled with Docker Desktop |
+| openssl | any | For self-signed TLS cert generation |
+| RAM | 8 GB | 16 GB recommended when using large models |
+| Disk | 20 GB free | Ollama models + vector store |
+
+### Quick Start
+
+#### 1. Generate TLS Certificates
+
+```bash
+# Linux / macOS
+chmod +x nginx/generate-certs.sh
+./nginx/generate-certs.sh
+
+# Windows (PowerShell with OpenSSL installed)
+bash nginx/generate-certs.sh
+# OR use Git Bash / WSL2
+```
+
+This creates `nginx/certs/server.crt` and `nginx/certs/server.key`.
+
+#### 2. Start All Services
+
+```bash
+docker compose --env-file .env.docker up -d --build
+```
+
+#### 3. Pull Ollama Models
+
+On first start, Ollama has no models. Pull them inside the container:
+
+```bash
+docker compose exec ollama ollama pull qwen2.5:3b
+docker compose exec ollama ollama pull bge-m3:latest
+```
+
+> This takes 5–15 minutes depending on your internet speed. Models are stored in the `ollama_data` named volume and persist across restarts.
+
+#### 4. Verify All Services Are Healthy
+
+```bash
+docker compose ps
+```
+
+All services should show `(healthy)`. Then open:
+
+| URL | Service |
+|-----|---------|
+| `https://localhost` | React UI |
+| `https://localhost/api/v1/health` | Backend health |
+| `https://localhost/api/docs` | FastAPI Swagger UI |
+| `https://localhost/metrics` | Prometheus metrics |
+
+> ⚠️ Your browser will warn about the self-signed certificate. Click **Advanced → Proceed** to accept.
+
+---
+
+### Service Reference
+
+| Service | Container | Internal Port | Description |
+|---------|-----------|---------------|-------------|
+| `nginx` | `eka-nginx` | 80, 443 | TLS reverse proxy |
+| `frontend` | `eka-frontend` | 80 | React SPA (Nginx static) |
+| `backend` | `eka-backend` | 8000 | FastAPI + LlamaIndex |
+| `ollama` | `eka-ollama` | 11434 | Ollama LLM inference |
+| `chromadb` | `eka-chromadb` | 8000 | ChromaDB vector store |
+
+### Named Volumes
+
+| Volume | Contents |
+|--------|----------|
+| `sqlite_data` | SQLite database (`backend.db`) |
+| `chroma_data` | ChromaDB persistent vector store |
+| `dataset_data` | Uploaded PDF documents |
+| `logs_data` | Application log files |
+| `ollama_data` | Downloaded Ollama models |
+| `nginx_logs` | Nginx access/error logs |
+
+---
+
+### Development Mode
+
+Use the override file for hot-reload and exposed debugging ports:
+
+```bash
+# Start in development mode (source mounted, uvicorn --reload)
+docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.override.yml up
+
+# In dev mode these ports are exposed:
+#   http://localhost:8000  — FastAPI + Swagger UI
+#   http://localhost:11434 — Ollama API
+#   http://localhost:8001  — ChromaDB API
+#   http://localhost:8080  — React UI (plain HTTP)
+```
+
+---
+
+### GPU Support (Linux + NVIDIA)
+
+1. Install [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html)
+2. Uncomment the `deploy.resources.reservations` block in `docker-compose.yml` under the `ollama` service:
+
+```yaml
+deploy:
+  resources:
+    reservations:
+      devices:
+        - driver: nvidia
+          count: all
+          capabilities: [gpu]
+```
+
+3. Restart: `docker compose up -d ollama`
+
+---
+
+### Common Commands
+
+```bash
+# View live logs for all services
+docker compose logs -f
+
+# View logs for a specific service
+docker compose logs -f backend
+
+# Restart a single service
+docker compose restart backend
+
+# Rebuild and restart after code changes
+docker compose up -d --build backend
+
+# Run backend tests inside the container
+docker compose exec backend pytest tests/ -v
+
+# Open a shell in the backend container
+docker compose exec backend bash
+
+# Stop all services (preserves volumes)
+docker compose down
+
+# Stop and remove all data volumes (DESTRUCTIVE)
+docker compose down -v
+
+# Ingest a PDF from outside the container
+docker compose cp my-document.pdf backend:/data/dataset/
+# The watcher will auto-ingest it within seconds
+```
+
+---
+
+### HTTPS in Production
+
+For a real domain with a valid TLS certificate, replace the self-signed cert with Let's Encrypt:
+
+1. Point your domain DNS to the server IP.
+2. Stop the nginx service: `docker compose stop nginx`
+3. Run Certbot standalone to obtain a cert:
+   ```bash
+   docker run --rm -p 80:80 certbot/certbot certonly \
+     --standalone -d yourdomain.com \
+     --email admin@yourdomain.com --agree-tos --non-interactive
+   ```
+4. Copy the resulting cert files to `nginx/certs/`:
+   ```bash
+   cp /etc/letsencrypt/live/yourdomain.com/fullchain.pem nginx/certs/server.crt
+   cp /etc/letsencrypt/live/yourdomain.com/privkey.pem   nginx/certs/server.key
+   ```
+5. Update `nginx/nginx.conf` — add `server_name yourdomain.com;` and uncomment the HSTS header.
+6. Restart: `docker compose up -d nginx`
+
+---
+
+## ⚙️ CI/CD Pipeline
+
+The project uses **GitHub Actions** (`.github/workflows/ci.yml`) for automated testing, building, and deployment.
+
+### Pipeline Overview
+
+```
+Push / PR to main
+        │
+        ├── lint-backend  ──► ruff check + black --check
+        ├── lint-frontend ──► tsc --noEmit
+        │
+        ├── test-backend  ──► pytest (≥ 85% coverage) → Codecov
+        ├── test-frontend ──► vitest run --coverage   → Codecov
+        │
+        └── build-docker  ──► docker build (backend + frontend)
+                               smoke-test container health
+                │
+                └── push-images (main only)
+                        ──► ghcr.io/<owner>/eka-backend:latest
+                        ──► ghcr.io/<owner>/eka-frontend:latest
+                        │
+                        └── deploy (main only, environment: production)
+                                ──► SSH → docker compose pull + up -d
+```
+
+### Required GitHub Secrets
+
+Configure these in your repository **Settings → Secrets and variables → Actions**:
+
+| Secret | Required | Description |
+|--------|----------|-------------|
+| `GITHUB_TOKEN` | Auto | Provided by GitHub for GHCR auth |
+| `DEPLOY_HOST` | For deploy job | SSH hostname or IP of production server |
+| `DEPLOY_USER` | For deploy job | SSH username on the server |
+| `DEPLOY_SSH_KEY` | For deploy job | Private SSH key (ed25519 recommended) |
+| `DEPLOY_PATH` | For deploy job | Absolute path to project on server |
+
+### Windows-Specific Notes
+
+When running Docker on Windows:
+
+- Use **Docker Desktop with WSL2 backend** for best performance
+- Named volumes use WSL2 filesystem — fast I/O
+- GPU passthrough requires WSL2 + NVIDIA drivers + Container Toolkit
+- The `generate-certs.sh` script requires Git Bash or WSL2:
+  ```powershell
+  wsl bash nginx/generate-certs.sh
+  # OR
+  "C:\Program Files\Git\bin\bash.exe" nginx/generate-certs.sh
+  ```
+- Line endings: ensure `git config core.autocrlf false` before cloning on Windows to avoid issues with shell scripts in containers
+
+### Linux-Specific Notes
+
+```bash
+# Add your user to the docker group (no sudo needed)
+sudo usermod -aG docker $USER && newgrp docker
+
+# Verify Docker Compose v2
+docker compose version
+
+# For GPU: install NVIDIA Container Toolkit
+distribution=$(. /etc/os-release; echo $ID$VERSION_ID)
+curl -s -L https://nvidia.github.io/libnvidia-container/gpgkey | sudo apt-key add -
+curl -s -L https://nvidia.github.io/libnvidia-container/$distribution/libnvidia-container.list | \
+  sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+sudo apt-get update && sudo apt-get install -y nvidia-container-toolkit
+sudo systemctl restart docker
+```
+
+
+

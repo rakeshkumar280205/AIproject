@@ -101,6 +101,7 @@ class AppContainer:
             embedding_model=self.embedding_model,
             vector_store=self.vector_store,
             settings=self.settings,
+            llm_service=self.llm_service,
             logger=self.logger,
         )
 
@@ -124,6 +125,7 @@ class AppContainer:
             llm_service=self.llm_service,
             cache_service=self.cache_service,
             logger=self.logger,
+            session_factory=self.sqlite_session_factory,
         )
 
 

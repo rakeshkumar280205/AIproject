@@ -10,6 +10,8 @@ interface ChatComposerProps {
   onNewChat: () => void
   onToggleTheme: () => void
   backendOnline: boolean | null
+  activeCollection: string
+  onCollectionChange: (collection: string) => void
 }
 
 export function ChatComposer({
@@ -21,6 +23,8 @@ export function ChatComposer({
   onNewChat,
   onToggleTheme,
   backendOnline,
+  activeCollection,
+  onCollectionChange,
 }: ChatComposerProps) {
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void {
     if (event.key === 'Enter' && !event.shiftKey) {
@@ -55,6 +59,17 @@ export function ChatComposer({
           </div>
 
           <div className="flex items-center gap-2">
+            <select
+              value={activeCollection}
+              onChange={(e) => onCollectionChange(e.target.value)}
+              className="rounded-full border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-600 outline-none transition hover:border-slate-300 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white"
+            >
+              <option value="Engineering">Engineering Collection</option>
+              <option value="HR">HR Collection</option>
+              <option value="Finance">Finance Collection</option>
+              <option value="Operations">Operations Collection</option>
+            </select>
+
             <button
               type="button"
               onClick={onNewChat}

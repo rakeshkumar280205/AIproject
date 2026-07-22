@@ -26,6 +26,8 @@ class ChatRequestSchema(BaseModel):
     question: str = Field(min_length=1, max_length=10_000)
     top_k: int | None = Field(default=None, ge=1, le=100)
     metadata_filter: dict[str, str] | None = None
+    collection: str = Field(default="Engineering", description="Target document collection name")
+    chat_id: str | None = Field(default=None, description="Optional UUID chat session identifier for conversation memory")
 
     @field_validator("question")
     @classmethod
