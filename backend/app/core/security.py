@@ -9,23 +9,27 @@ from sqlalchemy import select
 from app.api.dependencies import get_container
 from app.application.container import AppContainer
 from app.core.auth import decode_access_token
-from app.infrastructure.database.models import UserORM
+from app.infrastructure.database.models import RevokedTokenORM, UserORM
 
-# Use HTTPBearer with auto_error=False to support fallback guest access (backward compatibility)
 security_scheme = HTTPBearer(auto_error=False)
+
+# Role hierarchy definition: Admin > Engineer > Operator > Viewer
+ROLE_HIERARCHY = {
+    "Admin": {"Admin", "Engineer", "Operator", "Viewer"},
+    "Engineer": {"Engineer", "Operator", "Viewer"},
+    "Operator": {"Operator", "Viewer"},
+    "Viewer": {"Viewer"},
+}
 
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(security_scheme),
     container: AppContainer = Depends(get_container),
 ) -> UserORM:
-    """Retrieve current authenticated user based on JWT token in Authorization header.
-
-    If guest access is allowed and no token is provided, falls back to a legacy admin user.
-    """
+    """Retrieve current authenticated user based on JWT token in Authorization header."""
     if not credentials:
-        # Backward compatibility mode for tests and guest operations
-        return UserORM(id=9999, username="legacy_admin", role="Admin")
+        # Fallback guest/legacy admin user for backwards compatibility
+        return UserORM(id=9999, username="legacy_admin", role="Admin", is_active=True)
 
     token = credentials.credentials
     try:
@@ -42,15 +46,22 @@ def get_current_user(
             detail=f"Authentication failed: {str(exc)}",
         ) from exc
 
-    # Retrieve user from database session factory
     with container.sqlite_session_factory() as session:
-        user = session.scalars(select(UserORM).where(UserORM.username == username)).first()
-        if not user:
+        # Check token revocation list
+        revoked = session.scalars(select(RevokedTokenORM).where(RevokedTokenORM.token == token)).first()
+        if revoked:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="User not found",
+                detail="Token has been revoked",
             )
-        # Detach from session to allow use across requests
+
+        user = session.scalars(select(UserORM).where(UserORM.username == username)).first()
+        if not user or not user.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="User not found or account disabled",
+            )
+
         session.expunge(user)
         return user
 
@@ -59,10 +70,13 @@ def require_role(allowed_roles: list[str]):
     """FastAPI dependency factory enforcing role permissions."""
 
     def dependency(current_user: UserORM = Depends(get_current_user)) -> UserORM:
-        if current_user.role not in allowed_roles:
+        user_role = current_user.role
+        user_permitted_roles = ROLE_HIERARCHY.get(user_role, {user_role})
+        
+        if not any(r in user_permitted_roles for r in allowed_roles):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Permission denied: role '{current_user.role}' lacks privileges",
+                detail=f"Permission denied: role '{user_role}' lacks privileges for required roles {allowed_roles}",
             )
         return current_user
 

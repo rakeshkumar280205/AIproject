@@ -14,6 +14,7 @@ from app.application.container import AppContainer, build_container
 from app.core.exceptions import register_exception_handlers
 from app.core.logging.middleware import ApiLoggingMiddleware
 from app.core.metrics_middleware import PrometheusMetricsMiddleware
+from app.core.rate_limiter import RateLimitingMiddleware
 
 
 def create_application(container: AppContainer | None = None) -> FastAPI:
@@ -40,7 +41,9 @@ def create_application(container: AppContainer | None = None) -> FastAPI:
 
         app.state.container = resolved_container
         yield
-        resolved_container.logger.info("application_stopping")
+        resolved_container.logger.info("application_stopping", extra={"status": "graceful_shutdown"})
+        if hasattr(resolved_container, "cache_service") and resolved_container.cache_service:
+            resolved_container.cache_service.clear()
 
     app = FastAPI(
         title=settings.app_name,
@@ -49,6 +52,7 @@ def create_application(container: AppContainer | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.container = resolved_container
+    app.add_middleware(RateLimitingMiddleware, rate_limit_per_minute=getattr(settings, "rate_limit_per_minute", 120))
     app.add_middleware(PrometheusMetricsMiddleware)
     app.add_middleware(ApiLoggingMiddleware)
     app.add_middleware(

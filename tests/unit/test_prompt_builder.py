@@ -62,24 +62,25 @@ def test_qwen3_prompt_builder_empty_sources():
 
 def test_qwen3_prompt_builder_truncation():
     builder = Qwen3PromptBuilder()
-    long_text = "Word " * 1000  # ~5000 chars
-    sources = (
+    long_text = "Word " * 150  # ~750 chars per chunk
+    sources = tuple(
         RetrievalSource(
-            chunk_id="c1",
-            document_id="d1",
-            filename="long.pdf",
-            page_number=1,
+            chunk_id=f"c{i}",
+            document_id=f"d{i}",
+            filename=f"long_{i}.pdf",
+            page_number=i,
             chunk_index=0,
             text=long_text,
-            relevance_score=0.9,
+            relevance_score=0.9 - (i * 0.01),
             chunk_preview="Long text...",
             highlight_words=(),
             metadata={},
-        ),
+        )
+        for i in range(1, 9)
     )
     retrieval = RetrievalResponse(
         question="Long prompt?",
-        top_k=3,
+        top_k=8,
         created_at=datetime.now(tz=UTC),
         sources=sources,
         metadata_filter={},

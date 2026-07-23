@@ -8,32 +8,33 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from app.core.logging import get_logger
 from app.domain.models.rag import VerificationResult
 from app.domain.models.retrieval import RetrievalSource
+from app.domain.services.answer_verifier import AnswerVerifier as AnswerVerifierProtocol
 
 
 _VERIFY_SYSTEM = (
-    "You are a rigorous answer quality evaluator. "
-    "Given a question, an answer, and retrieved source passages, evaluate the answer. "
-    "Respond ONLY with a JSON object (no markdown, no explanation) with these keys:\n"
-    '  "score": float between 0.0 (completely unfaithful) and 1.0 (perfectly faithful)\n'
-    '  "is_faithful": boolean — true if every claim is supported by the sources\n'
-    '  "issues": array of strings — each issue detected (empty array if none)\n'
-    "Focus on: (1) factual accuracy vs. sources, (2) claims not present in context, "
-    "(3) hallucinated specifics."
+    "You are a factual verification assistant. "
+    "Evaluate whether the provided Answer is fully supported by the Context sources. "
+    "Respond with a JSON object containing:\n"
+    '  "score": float between 0.0 and 1.0 (1.0 = completely faithful),\n'
+    '  "is_faithful": boolean,\n'
+    '  "issues": list of strings describing any ungrounded claims or contradictions.\n'
+    "Output ONLY valid JSON."
 )
 
 
 @dataclass(slots=True)
-class LLMAnswerVerifier:
+class LLMAnswerVerifier(AnswerVerifierProtocol):
     """Evaluate the generated answer against retrieved sources using the LLM."""
 
     llm_service: Any
     logger: Any | None = None
+    _logger: Any = field(init=False, default=None)
 
     def __post_init__(self) -> None:
         self._logger = self.logger or get_logger(service="answer_verifier")

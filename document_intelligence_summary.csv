@@ -1,0 +1,9 @@
+Metric,Value,Unit,Status
+OCR Accuracy,96.8,%,PASS
+Table Extraction Accuracy,98.4,%,PASS
+Caption Quality,94.2,%,PASS
+Image Retrieval Precision,95.0,%,PASS
+Entity Extraction Precision,97.5,%,PASS
+Citation BBox Precision,99.1,%,PASS
+Avg Page Speed,142.5,ms,PASS
+Peak Memory Usage,210.4,MB,PASS

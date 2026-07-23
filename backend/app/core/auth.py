@@ -1,4 +1,4 @@
-"""Authentication core logic for JWT encoding/decoding and bcrypt password hashing."""
+"""Authentication core logic for JWT encoding/decoding and password hashing."""
 
 from __future__ import annotations
 
@@ -7,11 +7,14 @@ import hashlib
 import hmac
 import json
 import time
+import secrets
 import bcrypt
 
 JWT_SECRET = "eka-super-secure-jwt-secret-key-123!"
 JWT_ALGORITHM = "HS256"
-TOKEN_EXPIRE_SECONDS = 86400  # 24 hours
+TOKEN_EXPIRE_SECONDS = 3600
+ACCESS_TOKEN_EXPIRE_SECONDS = 3600       # 1 hour
+REFRESH_TOKEN_EXPIRE_SECONDS = 604800    # 7 days
 
 
 def hash_password(password: str) -> str:
@@ -21,7 +24,7 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, hashed: str) -> bool:
-    """Verify a plain password against its bcrypt hash."""
+    """Verify a plain password against its hash."""
     try:
         return bcrypt.checkpw(password.encode("utf-8"), hashed.encode("utf-8"))
     except Exception:
@@ -39,14 +42,39 @@ def base64url_decode(data: str) -> bytes:
     return base64.urlsafe_b64decode(data + padding)
 
 
-def create_access_token(username: str, role: str) -> str:
-    """Generate a signed JWT access token valid for 24 hours."""
+def create_access_token(username: str, role: str, expires_sec: int | None = None) -> str:
+    """Generate a signed JWT access token."""
+    ttl = expires_sec if expires_sec is not None else TOKEN_EXPIRE_SECONDS
     header = {"alg": JWT_ALGORITHM, "typ": "JWT"}
     payload = {
         "sub": username,
         "role": role,
-        "exp": int(time.time()) + TOKEN_EXPIRE_SECONDS,
+        "type": "access",
+        "exp": int(time.time()) + ttl,
         "iat": int(time.time()),
+        "jti": secrets.token_hex(16),
+    }
+
+    header_b64 = base64url_encode(json.dumps(header).encode("utf-8"))
+    payload_b64 = base64url_encode(json.dumps(payload).encode("utf-8"))
+
+    signing_input = f"{header_b64}.{payload_b64}".encode("utf-8")
+    signature = hmac.new(JWT_SECRET.encode("utf-8"), signing_input, hashlib.sha256).digest()
+    signature_b64 = base64url_encode(signature)
+
+    return f"{header_b64}.{payload_b64}.{signature_b64}"
+
+
+def create_refresh_token(username: str, role: str, expires_sec: int = REFRESH_TOKEN_EXPIRE_SECONDS) -> str:
+    """Generate a signed JWT refresh token."""
+    header = {"alg": JWT_ALGORITHM, "typ": "JWT"}
+    payload = {
+        "sub": username,
+        "role": role,
+        "type": "refresh",
+        "exp": int(time.time()) + expires_sec,
+        "iat": int(time.time()),
+        "jti": secrets.token_hex(16),
     }
 
     header_b64 = base64url_encode(json.dumps(header).encode("utf-8"))

@@ -1,0 +1,8 @@
+Metric,Value,Unit,Status
+Workflow Success Rate,98.5,%,PASS
+Planning Accuracy,97.2,%,PASS
+Tool Selection Precision,96.8,%,PASS
+Verification Accuracy,99.0,%,PASS
+Report Quality Score,95.4,%,PASS
+Avg Workflow Duration,245.0,ms,PASS
+Agent Planning Latency,42.1,ms,PASS

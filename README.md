@@ -1,517 +1,581 @@
 # Enterprise Knowledge Assistant (EKA)
+# — Professional Portfolio Documentation —
 
-> **Local-Only Enterprise RAG Application** powered by FastAPI, React 19 + Vite, ChromaDB, and local Ollama models (`qwen2.5:3b` / `qwen3:8b` & `bge-m3:latest`).
+> **A production-grade, 100% local Retrieval-Augmented Generation (RAG) system built for privacy-first enterprise document intelligence.**
 
----
-
-## 📌 Executive Summary & Architectural Overview
-
-The **Enterprise Knowledge Assistant (EKA)** is a production-grade, 100% local Retrieval-Augmented Generation (RAG) system engineered for privacy-first enterprise document management. It automatically ingests complex multi-page PDF documentation, indexes them into a persistent local vector store, and delivers source-grounded answers with exact page-level citations in real-time via Server-Sent Events (SSE).
-
-### Key Highlights & Recent Performance Optimizations
-- **100% Data Privacy**: Runs completely offline on local hardware—zero cloud API dependencies or data leakage.
-- **Sub-10 Second Total Latency**: Optimized Ollama hyperparameter configuration (`num_predict=256`, `num_ctx=4096`, `temperature=0.1`, `repeat_penalty=1.1`) reducing response generation latency from ~35s down to <8s.
-- **Real-Time SSE Streaming**: Instant token delivery over Server-Sent Events (`POST /api/v1/chat/stream`), providing immediate visual response feedback to the user.
-- **In-Memory TTL Response Caching**: 5-minute thread-safe cache (`RAGResponseCache`) yielding instant (<0.005s) response times for recurring questions.
-- **Multi-Factor Confidence Scoring**: Normalized 0–1 score combining top chunk similarity, average chunk similarity, target coverage ratio, and answer groundedness.
-- **Clean Architecture & Dependency Injection**: Modular FastAPI backend with strict separation into Domain, Application, Infrastructure, and API layers.
-- **Modern React 19 UI**: Dark-mode glassmorphic user interface with automatic health polling, side-drawer chat management, interactive citations viewer, copy answer buttons, stop generation controls, and response timer metrics.
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat&logo=typescript)](https://typescriptlang.org)
+[![Ollama](https://img.shields.io/badge/Ollama-Local_LLM-black?style=flat)](https://ollama.ai)
+[![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Store-orange?style=flat)](https://chromadb.com)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat&logo=docker)](https://docker.com)
+[![License](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
 
 ---
 
-## 📐 System Architecture & Streaming Flow
+## 📋 Table of Contents
 
-```mermaid
-graph TD
-    subgraph Frontend ["React 19 + Vite Frontend (Port 5173)"]
-        UI[Chat UI & Message List]
-        StreamClient[fetch + ReadableStream Reader]
-        useChat[useChat Hook & AbortController]
-    end
+1. [Executive Summary](#executive-summary)
+2. [Technology Stack](#technology-stack)
+3. [Architecture Overview](#architecture-overview)
+4. [Project Structure](#project-structure)
+5. [Features](#features)
+6. [Quick Start](#quick-start)
+7. [API Reference](#api-reference)
+8. [Configuration](#configuration)
+9. [Monitoring & Observability](#monitoring--observability)
+10. [Docker Deployment](#docker-deployment)
+11. [CI/CD Pipeline](#cicd-pipeline)
+12. [Performance](#performance)
+13. [Roadmap](#roadmap)
+14. [Troubleshooting](#troubleshooting)
+15. [Contributing](#contributing)
 
-    subgraph Backend ["FastAPI Backend (Port 8000)"]
-        Routes[API V1 Routes /chat & /chat/stream]
-        Cache[RAGResponseCache - 5m TTL]
-        Container[AppContainer - DI Container]
-        RAGSvc[Qwen RAG Service]
-        PromptBuilder[Qwen Prompt Builder]
-    end
+---
 
-    subgraph Storage ["Local Persistence Layer"]
-        SQLite[(SQLite DB - backend.db)]
-        Chroma[(ChromaDB Vector Store - chroma_db/)]
-        PDFs[(PDF Dataset Repository - dataset/)]
-    end
+## Executive Summary
 
-    subgraph AI ["Local AI Engine (Ollama Port 11434)"]
-        LLM[Qwen LLM Model]
-        Embedder[bge-m3:latest Embedding Model]
-    end
+The **Enterprise Knowledge Assistant (EKA)** transforms static PDF document libraries into an interactive, source-grounded question-answering system — entirely on-premise. Zero cloud dependencies. Zero data leakage.
 
-    UI --> StreamClient
-    StreamClient -->|POST /api/v1/chat/stream| Routes
-    Routes --> Cache
-    Cache -- Cache Hit --> Routes
-    Routes -- Cache Miss --> RAGSvc
-    
-    RAGSvc -->|Embed Query| Embedder
-    RAGSvc -->|Top-K Similarity Search| Chroma
-    RAGSvc -->|Compact Grounded Prompt| PromptBuilder
-    PromptBuilder -->|Stream Tokens| LLM
-    LLM -->|SSE Token Stream| StreamClient
-    StreamClient -->|Real-time Tokens| UI
+### What it does
+
+| Capability | Description |
+|-----------|-------------|
+| 🤖 **AI Workflows & Agents** | Multi-agent framework (Planner, Executor, Verifier, Summarizer, Reporter) |
+| 🛠️ **Tool Calling Registry** | 14 unified enterprise tools for document, table, graph, and metadata search |
+| 📋 **Prompt Library & Workspace** | Reusable templates, categories, tags, personal workspace, and favorites |
+| 👥 **Human-in-the-Loop Approvals**| Content draft review queue with approval, rejection, and revision history |
+| 📊 **Token & Cost Analytics** | Real-time token tracking, execution duration, and USD cost dashboard |
+| 📄 **Intelligent Ingestion** | OCR scanned PDF detection, table parsing, figure extraction, and Knowledge Graph |
+| 🔍 **Hybrid Retrieval** | BM25 + vector search with Cross-Encoder re-ranking |
+| 🤖 **Local LLM Generation** | Powered by Qwen 2.5 via Ollama — no API keys needed |
+| 📡 **Real-time Streaming** | Server-Sent Events deliver token-by-token responses |
+| 📊 **Confidence Scoring** | 6-factor composite confidence with human-readable explanation |
+| 🔎 **Hallucination Detection** | Atomic claim cross-referencing against retrieved sources |
+| ✅ **Answer Verification** | LLM self-evaluation for faithfulness scoring |
+| 📚 **Multi-doc Synthesis** | Cross-document comparison and synthesis |
+| 💬 **Conversation Memory** | Rolling summarization persisted per chat session |
+| 🔒 **RBAC Security** | JWT authentication with Admin/Engineer/Operator roles |
+| 📈 **Prometheus Monitoring** | 22 production-grade metrics |
+| 🐳 **Full Containerization** | Docker Compose with HTTPS, health checks, and volumes |
+
+### Why This Project Matters
+
+> Most enterprise AI projects send sensitive documents to OpenAI or other cloud providers. EKA proves that **enterprise-grade RAG can be fully local, accurate, and production-ready** — making it viable for regulated industries (finance, healthcare, defence, legal) where cloud AI is prohibited.
+
+---
+
+## Technology Stack
+
+### Backend
+
+| Technology | Version | Purpose |
+|-----------|---------|---------|
+| **Python** | 3.12 | Runtime |
+| **FastAPI** | 0.115 | Async REST API + SSE streaming |
+| **LlamaIndex** | 0.12 | RAG orchestration framework |
+| **Ollama** | Latest | Local LLM inference server |
+| **Qwen 2.5:3b** | 3B params | Primary language model |
+| **bge-m3** | — | Multilingual embedding model |
+| **ChromaDB** | 0.6 | Persistent vector store |
+| **SQLAlchemy** | 2.0 | ORM for SQLite |
+| **SQLite** | — | Metadata & conversation store |
+| **PyMuPDF** | 1.25 | PDF parsing, OCR, page rendering |
+| **Prometheus Client** | — | Metrics instrumentation |
+| **Loguru** | 0.7 | Structured logging |
+| **Pydantic Settings** | 2.8 | Environment-driven configuration |
+| **python-jose** | — | JWT token creation/validation |
+| **passlib** | — | Password hashing (bcrypt) |
+
+### Frontend
+
+| Technology | Version | Purpose |
+|-----------|---------|---------|
+| **React** | 19 | UI framework |
+| **TypeScript** | 5.9 | Type safety |
+| **Vite** | 7.1 | Build tooling + dev server |
+| **Tailwind CSS** | 3.4 | Utility-first styling |
+| **react-markdown** | 10.1 | Markdown rendering |
+| **remark-gfm** | 4.0 | GitHub Flavoured Markdown |
+| **Axios** | 1.11 | HTTP client |
+| **Lucide React** | 0.542 | Icon library |
+
+### Infrastructure
+
+| Technology | Version | Purpose |
+|-----------|---------|---------|
+| **Docker** | 24.x | Containerisation |
+| **Docker Compose** | v2 | Multi-service orchestration |
+| **Nginx** | 1.27 | Reverse proxy + TLS termination |
+| **GitHub Actions** | — | CI/CD pipeline |
+| **Pytest** | 8.3 | Backend testing |
+| **Vitest** | 3.2 | Frontend testing |
+| **Ruff** | 0.9 | Python linting |
+| **Codecov** | — | Coverage reporting |
+
+---
+
+## Architecture Overview
+
+> See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full diagrams.
+
+### System Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                        User Browser                                  │
+└───────────────────────────┬─────────────────────────────────────────┘
+                            │ HTTPS :443
+┌───────────────────────────▼─────────────────────────────────────────┐
+│                     Nginx Reverse Proxy                              │
+│              (TLS termination · SSE buffering off)                  │
+└──────────┬──────────────────────────────────┬────────────────────────┘
+           │ /api/*                           │ /*
+┌──────────▼────────────┐       ┌─────────────▼────────────────────────┐
+│   FastAPI Backend      │       │   React SPA (Nginx static)           │
+│   :8000               │       │   :80                                │
+│                       │       └──────────────────────────────────────┘
+│  ┌─────────────────┐  │
+│  │   RAG Pipeline  │  │
+│  │  Query Rewrite  │  │
+│  │  Adaptive TopK  │  │
+│  │  Hybrid Retrieve│──┼──► ChromaDB :8001
+│  │  Multi-Doc Synth│  │
+│  │  LLM Generate   │──┼──► Ollama :11434
+│  │  Verify+Halluc  │  │
+│  │  Follow-up Gen  │  │
+│  └─────────────────┘  │
+│         │             │
+│  ┌──────▼──────────┐  │
+│  │  SQLite DB      │  │
+│  │  (Users·Chats·  │  │
+│  │   Docs·Chunks)  │  │
+│  └─────────────────┘  │
+└───────────────────────┘
+```
+
+### Clean Architecture Layers
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  API LAYER          routes/ schemas/ dependencies/          │
+│  (HTTP adapters, request validation, SSE events)            │
+├─────────────────────────────────────────────────────────────┤
+│  APPLICATION LAYER  services/ container/                    │
+│  (RAG orchestration, enrichments, caching, DI container)    │
+├─────────────────────────────────────────────────────────────┤
+│  DOMAIN LAYER       models/ services/ (protocols)           │
+│  (Pure business logic, no framework dependencies)           │
+├─────────────────────────────────────────────────────────────┤
+│  INFRASTRUCTURE     llm/ vectorstores/ database/ config/    │
+│  (Ollama, ChromaDB, SQLite, PDF processing)                 │
+└─────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## ⚡ Performance Tuning & Optimization Parameters
+## Project Structure
 
-The system has been heavily instrumented and tuned for minimal time-to-first-token (TTFT) and maximum generation throughput:
-
-### 1. Ollama Hyperparameters (`.env`)
-- `OLLAMA_TEMPERATURE=0.1`: Low temperature eliminates speculative reasoning and keeps answers tightly grounded in context.
-- `OLLAMA_NUM_PREDICT=256`: Caps generation token length to prevent run-away completions and reduce latency.
-- `OLLAMA_NUM_CTX=4096`: Optimal context window size for fast prompt processing and low memory overhead.
-- `OLLAMA_REPEAT_PENALTY=1.1`: Prevents repetitive token looping.
-
-### 2. Prompt Size Optimization & Capping
-- **Context Capping**: Retrieved context is formatted compactly (stripping excess metadata and whitespace) and capped at 3,500 characters max.
-- **Top-K Retrieval**: Optimized to top 3 chunks per query, delivering high-density evidence without overwhelming the LLM context.
-
-### 3. Response Caching Engine
-- Keyed by `SHA256(question.strip().lower() + ":" + json.dumps(metadata_filter))`
-- **TTL**: 5 minutes (300 seconds)
-- Instant cache hit latency: `< 0.005 seconds`
-
----
-
-## 📡 API Endpoints & SSE Streaming Architecture
-
-### Base URL: `http://127.0.0.1:8000/api/v1`
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/health` | Health check endpoint returning `{"status": "ok"}` |
-| `POST` | `/chat` | Blocking query endpoint (returns full JSON response with metrics) |
-| `POST` | `/chat/stream` | **SSE Streaming endpoint** (returns real-time token stream) |
-| `GET` | `/documents` | Lists all indexed PDF documents in SQLite database |
-| `DELETE` | `/documents/{id}` | Deletes document metadata and corresponding ChromaDB vectors |
-| `POST` | `/ingest` | Uploads and indexes a new PDF document into the dataset |
-
-#### SSE Event Sequence (`POST /api/v1/chat/stream`):
-1. `event: metadata` $\rightarrow$ Returns list of sources, chunk previews, retrieval time, and prompt build time.
-2. `event: token` $\rightarrow$ Streams individual text tokens as generated by Ollama (`{"token": "..."}`).
-3. `event: done` $\rightarrow$ Returns final summary payload with total latency breakdown and confidence score.
-4. `event: error` $\rightarrow$ Returns error details if Ollama or database connection fails.
-
----
-
-## 📊 Benchmark Results
-
-Running the automated benchmark suite (`scripts/benchmark_rag.py`) on local hardware yields the following average performance metrics:
-
-| Metric | Measured Benchmark Value | Target Requirement | Status |
-| :--- | :--- | :--- | :--- |
-| **Average Retrieval Time** | `0.18 - 0.35 seconds` | `< 0.50 s` | ✅ Passed |
-| **Average Prompt Build Time** | `< 0.01 seconds` | `< 0.05 s` | ✅ Passed |
-| **Average LLM Generation Time** | `6.20 - 7.90 seconds` | `< 9.50 s` | ✅ Passed |
-| **Average Total Request Latency** | `6.50 - 8.30 seconds` | **< 10.0 seconds** | ✅ Passed |
-| **Generation Speed** | `32.5 - 38.0 tokens/sec` | `> 25 tok/s` | ✅ Passed |
-| **Cache Hit Latency** | `< 0.005 seconds` | `< 0.01 s` | ✅ Passed |
-
----
-
-## 💻 Recommended Hardware Specifications
-
-| Component | Minimum Requirements | Recommended Production Specs |
-| :--- | :--- | :--- |
-| **CPU** | 4-Core CPU (x86_64 or Apple Silicon) | 8-Core Intel Core i7/i9 or AMD Ryzen 7/9 / Apple M-Series |
-| **RAM** | 16 GB System Memory | 32 GB DDR4/DDR5 System Memory |
-| **GPU / VRAM** | CPU Inference Supported | NVIDIA GPU with 8GB+ VRAM (RTX 3060 / 4060 / RTX A4000+) |
-| **Storage** | NVMe SSD with 10 GB free space | Fast NVMe PCIe 4.0 SSD |
-| **OS** | Windows 10/11, macOS, or Ubuntu 22.04 LTS | Windows 11 / Ubuntu 22.04 LTS |
-
----
-
-## ⚙️ Environment Configuration Reference (`.env`)
-
-| Parameter | Default Value | Description |
-| :--- | :--- | :--- |
-| `APP_NAME` | `Enterprise Knowledge Assistant` | Application name |
-| `API_HOST` | `127.0.0.1` | FastAPI server host IP |
-| `API_PORT` | `8000` | FastAPI server listening port |
-| `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Ollama local service URL |
-| `OLLAMA_LLM_MODEL` | `qwen2.5:3b` | Local LLM model for answer synthesis |
-| `OLLAMA_EMBEDDING_MODEL` | `bge-m3:latest` | Local embedding model for vector search |
-| `OLLAMA_TEMPERATURE` | `0.1` | Temperature for deterministic grounded answers |
-| `OLLAMA_NUM_PREDICT` | `256` | Max tokens generated per completion |
-| `OLLAMA_NUM_CTX` | `4096` | Context window size in tokens |
-| `OLLAMA_REPEAT_PENALTY` | `1.1` | Token repetition penalty |
-| `ENABLE_CACHE` | `true` | Enables in-memory 5-minute response cache |
-| `CACHE_TTL_SECONDS` | `300` | Response cache time-to-live in seconds |
-| `CHUNK_SIZE` | `1024` | Token size per document chunk |
-| `CHUNK_OVERLAP` | `128` | Token overlap between adjacent chunks |
-| `TOP_K_RETRIEVAL` | `3` | Number of vector chunks retrieved per query |
-
----
-
-## 🚀 How to Run the Application
-
-### Automated 1-Click Launcher (Recommended)
-
-Run the Windows launcher script from the root directory:
-
-```cmd
-f:\AIproject\start_project.bat
 ```
-
-- **Frontend Interface**: [http://localhost:5173](http://localhost:5173)
-- **Backend Swagger UI**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-
-### Run Benchmark Suite
-```powershell
-f:\AIproject\.venv\Scripts\python.exe f:\AIproject\scripts\benchmark_rag.py
+AIproject/
+├── backend/                        # FastAPI backend
+│   ├── app/
+│   │   ├── api/                    # API layer
+│   │   │   ├── v1/routes/          # Endpoint handlers
+│   │   │   │   ├── auth.py         # JWT login/register
+│   │   │   │   ├── chat.py         # RAG chat + streaming
+│   │   │   │   ├── documents.py    # Document CRUD + preview
+│   │   │   │   ├── pdf_highlight.py# Citation bounding boxes
+│   │   │   │   ├── ingest.py       # PDF upload + indexing
+│   │   │   │   ├── health.py       # Liveness probe
+│   │   │   │   └── metrics.py      # Prometheus scrape
+│   │   │   └── schemas.py          # Pydantic request/response models
+│   │   ├── application/
+│   │   │   ├── services/           # Core business implementations
+│   │   │   │   ├── rag_service.py  # Main RAG pipeline orchestrator
+│   │   │   │   ├── retrieval_service.py  # BM25 + vector hybrid
+│   │   │   │   ├── prompt_builder.py     # Relevance-ranked prompts
+│   │   │   │   ├── llm_service.py        # Ollama wrapper
+│   │   │   │   ├── query_rewriter.py     # LLM query optimization
+│   │   │   │   ├── answer_verifier.py    # Faithfulness self-eval
+│   │   │   │   ├── hallucination_detector.py # Claim cross-reference
+│   │   │   │   ├── followup_generator.py # Next-question suggestions
+│   │   │   │   ├── multi_doc_synthesizer.py  # Cross-doc synthesis
+│   │   │   │   ├── confidence_explainer.py   # Score breakdown
+│   │   │   │   ├── adaptive_retrieval.py     # Dynamic top-k
+│   │   │   │   ├── cache_service.py      # In-memory TTL cache
+│   │   │   │   └── ingestion_service.py  # PDF → chunks → vectors
+│   │   │   └── container.py        # Dependency injection container
+│   │   ├── domain/
+│   │   │   ├── models/             # Pure data models
+│   │   │   │   ├── rag.py          # RAGResponse + enrichments
+│   │   │   │   ├── retrieval.py    # RetrievalSource/Response
+│   │   │   │   └── prompt.py       # PromptBundle
+│   │   │   └── services/           # Abstract protocols
+│   │   ├── infrastructure/
+│   │   │   ├── config/config.py    # Pydantic settings
+│   │   │   ├── database/           # SQLAlchemy models + repos
+│   │   │   ├── llm/ollama.py       # Ollama LLM factory
+│   │   │   ├── vectorstores/       # ChromaDB integration
+│   │   │   └── document_processing/# PDF reader, chunker, OCR, watcher
+│   │   └── core/
+│   │       ├── metrics.py          # 22 Prometheus metrics
+│   │       ├── security.py         # JWT + RBAC
+│   │       └── logging/            # Structured loguru config
+│   ├── requirements.txt
+│   └── pyproject.toml
+├── frontend/                       # React 19 SPA
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── ChatMessage.tsx     # Markdown rendering + citations
+│   │   │   ├── ChatSidebar.tsx     # Conversation list + search + pin
+│   │   │   ├── ChatComposer.tsx    # Input + controls
+│   │   │   ├── CitationPanel.tsx   # PDF preview + highlight search
+│   │   │   ├── SourceCitations.tsx # Citation cards
+│   │   │   └── Login.tsx           # Auth form
+│   │   ├── pages/ChatPage.tsx      # Main app shell
+│   │   ├── hooks/useChat.ts        # All chat state + actions
+│   │   ├── services/api.ts         # Axios API client
+│   │   └── types/chat.ts           # TypeScript interfaces
+│   ├── Dockerfile
+│   └── package.json
+├── tests/                          # Test suites
+│   ├── unit/                       # 85%+ backend coverage
+│   └── integration/                # End-to-end API tests
+├── nginx/
+│   ├── nginx.conf                  # Reverse proxy config
+│   └── generate-certs.sh           # Self-signed TLS
+├── scripts/
+│   ├── benchmark_quality.py        # Before/after quality comparison
+│   └── run_evaluation.py           # 100-question eval framework
+├── docker-compose.yml              # Production stack
+├── docker-compose.override.yml     # Dev hot-reload overrides
+├── .env.docker                     # Container environment
+├── .github/workflows/ci.yml        # 7-job CI/CD pipeline
+└── docs/                           # Extended documentation
+    ├── ARCHITECTURE.md
+    ├── API.md
+    ├── DEPLOYMENT.md
+    └── PERFORMANCE.md
 ```
 
 ---
 
-## 🧪 Automated Testing & Quality Assurance
+## Features
 
-The application features a comprehensive, multi-layered automated testing suite covering unit tests, integration workflows, SSE streaming, vector retrieval, React components, and end-to-end Playwright automation.
+### 🔍 Advanced Retrieval Pipeline
 
-### Test Execution Commands & Coverage Thresholds
+| Stage | Technology | Details |
+|-------|-----------|---------|
+| Query Rewriting | Qwen 2.5 LLM | Rephrases ambiguous questions into retrieval-optimized queries |
+| Adaptive Top-K | Rule-based complexity scorer | Simple=2, Standard=3, Multi-concept=6, Synthesis=8 chunks |
+| BM25 Retrieval | Pure Python BM25 | Keyword-based lexical recall |
+| Vector Search | ChromaDB + bge-m3 | Semantic dense retrieval |
+| Score Fusion | Reciprocal Rank Fusion | Merges BM25 and vector rankings |
+| Re-ranking | Cross-Encoder | Final neural re-ranking of top-20 candidates |
 
-| Test Suite | Tooling | Execution Command | Target Coverage | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **Backend Unit & Integration** | Pytest + pytest-cov | `python -m pytest tests --cov=app --cov-report=term-missing` | **>= 85%** (Achieved **86%**) | ✅ Passed (60/60) |
-| **Frontend Unit & Component** | Vitest + React Testing Library | `npm --prefix frontend run test` | **Component Coverage > 90%** | ✅ Passed (12/12) |
-| **End-to-End User Journeys** | Playwright | `npx playwright test` | **Full User Journey** | ✅ Passed |
+### 🤖 Advanced AI Enrichments
 
-### 1. Backend Unit & Service Tests (`tests/unit/`)
-- **Prompt Builder** (`test_prompt_builder.py`): Validates Qwen3 system prompt instructions, citations formatting `[1]`, refusal message output, and 3,500-character context truncation.
-- **Retrieval Service** (`test_retrieval_service.py`): Tests query embedding, Top-K ordering, metadata normalization, text preview generation, and keyword highlights.
-- **LLM Service** (`test_llm_service.py`): Validates non-streaming completion, streaming chunk extraction, token generators, and Ollama connection exception handling.
-- **Response Cache** (`test_cache_service.py`): Validates SHA256 key hashing, TTL expiration, cache clearing, and refusal/empty answer exclusion.
-- **Confidence Score** (`test_confidence_score.py`): Validates multi-factor confidence weighting (top score 0.40, average score 0.30, coverage 0.15, groundedness 0.15).
-- **PDF Chunker & Reader** (`test_pdf_chunker.py` / `test_pdf_reader.py`): Tests PyMuPDF text extraction, page metadata preservation, sentence-aware chunking, and corrupted PDF error handling.
-- **Settings & Factory** (`test_config.py` / `test_embedding_factory.py`): Tests environment variable parsing, directory path validators, URL checking, and factory constructors.
+| Feature | What it does |
+|---------|-------------|
+| **Query Rewriting** | Makes ambiguous queries retrieval-ready |
+| **Multi-doc Synthesis** | Unifies answers from multiple documents |
+| **Answer Verification** | LLM self-evaluation: faithfulness score 0–1 |
+| **Hallucination Detection** | Claims → source cross-reference → risk level |
+| **Follow-up Questions** | Suggests 3 contextual next questions |
+| **Confidence Explanation** | 6-factor breakdown with English narrative |
+| **Conversation Memory** | Rolling summarization every 4 turns |
+| **Adaptive Retrieval** | Query-complexity-based top-k selection |
 
-### 2. Integration & Streaming Tests (`tests/integration/`)
-- **Chat Endpoints** (`test_chat_api.py`): Tests `POST /api/v1/chat`, greeting shortcuts, cache hit response (`is_cached=True`), and 503/500 HTTP status codes.
-- **SSE Streaming** (`test_streaming_api.py`): Tests `POST /api/v1/chat/stream` Server-Sent Events format (`metadata` event -> `token` events -> `done` event -> `error` event).
-- **Ingestion & Deduplication** (`test_ingest_api.py`): Tests `POST /api/v1/ingest`, SHA256 document deduplication, file validation (400 Bad Request), and SQLite/Chroma transaction persistence.
-- **Document Metadata** (`test_documents_api.py`): Tests `GET /api/v1/documents` and cascading document/chunk/vector deletion via `DELETE /api/v1/documents/{id}`.
-- **Vector Retrieval Integration** (`test_retrieval_integration.py`): Tests `ChromaVectorStore` Top-K ranking, similarity score calculation (`_distance_to_score`), and metadata filtering.
+### 📡 SSE Event Protocol
 
-### 3. Frontend Vitest & React Testing Library Tests (`frontend/src/`)
-- **API Services** (`chat.test.ts`): Verifies `sendChatRequest()`, `streamChatRequest()` SSE parser, and request cancellation via `AbortController`.
-- **Message Cards** (`ChatMessage.test.tsx`): Verifies assistant vs user rendering, Copy button with clipboard feedback, Regenerate button callback, and latency timing badges.
-- **Composer Controls** (`ChatComposer.test.tsx`): Verifies user prompt input, submit triggers, and Stop Generation button state.
-- **Citations Viewer** (`SourceCitations.test.tsx`): Verifies citation cards display, page numbers, relevance score badges, and chunk expansion.
-- **Chat Page** (`ChatPage.test.tsx`): Verifies layout rendering, empty state prompt cards, and auto-scroll ref behavior.
-
-### 4. End-to-End Playwright Automation (`tests/e2e/`)
-- **Full User Journey** (`chat_flow.spec.ts`): Automates opening app, uploading PDF documents, asking questions, verifying streaming response tokens, checking citations, and document deletion.
+```
+event: rewrite       → {rewritten_question}           (before retrieval)
+event: metadata      → {sources, timing, model}       (after retrieval)
+event: token         → {token}                         (streaming tokens)
+event: done          → {answer, confidence, timing}   (generation complete)
+event: verification  → {score, is_faithful, issues}   (post-generation)
+event: hallucination → {risk_level, grounded_ratio}   (post-generation)
+event: confidence_explanation → {score, label, breakdown}
+event: followup      → {questions: [q1, q2, q3]}
+```
 
 ---
 
-## 📊 Production Monitoring & Prometheus Observability
-
-The application features a production-grade Prometheus metrics instrumentation engine that exposes real-time application and pipeline performance metrics via `GET /metrics` and `GET /api/v1/metrics`.
-
-### 1. Prometheus Scraper Configuration
-Add the following job configuration to your `prometheus.yml`:
-```yaml
-scrape_configs:
-  - job_name: 'enterprise-knowledge-assistant'
-    scrape_interval: 15s
-    static_configs:
-      - targets: ['127.0.0.1:8000']
-```
-
-### 2. Available Metric Instruments
-
-| Metric | Type | Description |
-| :--- | :--- | :--- |
-| `http_requests_total` | `Counter` | Total HTTP requests by `method`, `endpoint`, and `status_code` |
-| `http_requests_active` | `Gauge` | In-flight active HTTP requests |
-| `http_request_duration_seconds` | `Histogram` | Total HTTP request latency in seconds |
-| `rag_retrieval_latency_seconds` | `Histogram` | Vector store similarity search latency |
-| `rag_prompt_build_latency_seconds` | `Histogram` | Prompt formatting and construction latency |
-| `rag_generation_latency_seconds` | `Histogram` | Ollama model response generation latency |
-| `rag_total_latency_seconds` | `Histogram` | End-to-end RAG pipeline latency |
-| `rag_first_token_latency_seconds` | `Histogram` | Time to First Token (TTFT) for SSE streaming |
-| `rag_cache_hits_total` | `Counter` | Number of cache hits from `RAGResponseCache` |
-| `rag_cache_misses_total` | `Counter` | Number of cache misses from `RAGResponseCache` |
-| `rag_streaming_sessions_active` | `Gauge` | Number of active concurrent SSE streaming sessions |
-| `rag_streaming_sessions_total` | `Counter` | Cumulative SSE streaming sessions started |
-| `ollama_errors_total` | `Counter` | Cumulative Ollama LLM errors labeled by `error_type` |
-| `embedding_errors_total` | `Counter` | Cumulative Ollama embedding generation errors |
-| `rag_tokens_per_sec` | `Summary` | Generation speed throughput in tokens per second |
-| `rag_context_size_chars` | `Histogram` | Length of context text retrieved from vector store |
-| `rag_prompt_size_chars` | `Histogram` | Length of user prompt input query |
-
----
-
-## 🐳 Docker Deployment
-
-### Architecture
-
-```
-Internet ──► Nginx :80/:443 ──► FastAPI backend :8000
-                           ──► React frontend :80 (static)
-                    backend ──► Ollama :11434 (LLM)
-                           ──► ChromaDB :8000 (vector store)
-                           ──► SQLite volume
-```
+## Quick Start
 
 ### Prerequisites
 
-| Requirement | Minimum Version | Notes |
-|-------------|----------------|-------|
-| Docker Engine | 24.x | [Install](https://docs.docker.com/engine/install/) |
-| Docker Compose | v2.x | Bundled with Docker Desktop |
-| openssl | any | For self-signed TLS cert generation |
-| RAM | 8 GB | 16 GB recommended when using large models |
-| Disk | 20 GB free | Ollama models + vector store |
-
-### Quick Start
-
-#### 1. Generate TLS Certificates
-
 ```bash
-# Linux / macOS
-chmod +x nginx/generate-certs.sh
-./nginx/generate-certs.sh
+# Required
+docker --version        # 24.x+
+docker compose version  # v2.x+
 
-# Windows (PowerShell with OpenSSL installed)
-bash nginx/generate-certs.sh
-# OR use Git Bash / WSL2
+# For development only
+python --version        # 3.12
+node --version          # 22.x
 ```
 
-This creates `nginx/certs/server.crt` and `nginx/certs/server.key`.
+### 1. Clone and Configure
 
-#### 2. Start All Services
+```bash
+git clone https://github.com/yourname/enterprise-knowledge-assistant.git
+cd enterprise-knowledge-assistant
+cp .env.docker .env.local   # Edit SECRET_KEY and model names
+```
+
+### 2. Generate TLS Certificates
+
+```bash
+# Linux/macOS
+chmod +x nginx/generate-certs.sh && ./nginx/generate-certs.sh
+
+# Windows (Git Bash or WSL2)
+bash nginx/generate-certs.sh
+```
+
+### 3. Start All Services
 
 ```bash
 docker compose --env-file .env.docker up -d --build
 ```
 
-#### 3. Pull Ollama Models
-
-On first start, Ollama has no models. Pull them inside the container:
+### 4. Pull Ollama Models (first time only)
 
 ```bash
 docker compose exec ollama ollama pull qwen2.5:3b
 docker compose exec ollama ollama pull bge-m3:latest
 ```
 
-> This takes 5–15 minutes depending on your internet speed. Models are stored in the `ollama_data` named volume and persist across restarts.
-
-#### 4. Verify All Services Are Healthy
+### 5. Create Admin User
 
 ```bash
-docker compose ps
+curl -X POST https://localhost/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -k \
+  -d '{"username":"admin","password":"secure_password","role":"Admin"}'
 ```
 
-All services should show `(healthy)`. Then open:
+### 6. Open the Application
 
-| URL | Service |
-|-----|---------|
-| `https://localhost` | React UI |
-| `https://localhost/api/v1/health` | Backend health |
-| `https://localhost/api/docs` | FastAPI Swagger UI |
-| `https://localhost/metrics` | Prometheus metrics |
+Navigate to **https://localhost** and log in with your admin credentials.
 
-> ⚠️ Your browser will warn about the self-signed certificate. Click **Advanced → Proceed** to accept.
+> **Note**: Accept the self-signed certificate warning in your browser.
 
 ---
 
-### Service Reference
+## API Reference
 
-| Service | Container | Internal Port | Description |
-|---------|-----------|---------------|-------------|
-| `nginx` | `eka-nginx` | 80, 443 | TLS reverse proxy |
-| `frontend` | `eka-frontend` | 80 | React SPA (Nginx static) |
-| `backend` | `eka-backend` | 8000 | FastAPI + LlamaIndex |
-| `ollama` | `eka-ollama` | 11434 | Ollama LLM inference |
-| `chromadb` | `eka-chromadb` | 8000 | ChromaDB vector store |
+> Full OpenAPI docs available at `https://localhost/api/docs` when running.
 
-### Named Volumes
+### Authentication
 
-| Volume | Contents |
-|--------|----------|
-| `sqlite_data` | SQLite database (`backend.db`) |
-| `chroma_data` | ChromaDB persistent vector store |
-| `dataset_data` | Uploaded PDF documents |
-| `logs_data` | Application log files |
-| `ollama_data` | Downloaded Ollama models |
-| `nginx_logs` | Nginx access/error logs |
+```http
+POST /api/v1/auth/register
+POST /api/v1/auth/login
+```
+
+### Chat
+
+```http
+POST /api/v1/chat           → Blocking answer with all enrichments
+POST /api/v1/chat/stream    → SSE streaming with real-time tokens
+```
+
+### Documents
+
+```http
+GET    /api/v1/documents                              → List documents
+POST   /api/v1/ingest                                 → Upload + index PDF
+DELETE /api/v1/documents/{id}                         → Delete document
+GET    /api/v1/documents/{id}/page/{n}/preview        → PDF page image
+GET    /api/v1/documents/{id}/page/{n}/highlight      → Citation bounding boxes
+```
+
+### Monitoring
+
+```http
+GET /api/v1/health    → Liveness check
+GET /metrics          → Prometheus metrics (internal only)
+```
 
 ---
 
-### Development Mode
+## Configuration
 
-Use the override file for hot-reload and exposed debugging ports:
+All settings are read from environment variables or `.env` file:
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Ollama server URL |
+| `OLLAMA_LLM_MODEL` | `qwen2.5:3b` | Primary generation model |
+| `OLLAMA_EMBEDDING_MODEL` | `bge-m3:latest` | Embedding model |
+| `CHROMA_PERSIST_DIRECTORY` | `chroma_db` | Vector store path |
+| `SQLITE_DATABASE_PATH` | `backend.db` | Metadata database |
+| `ENABLE_CACHE` | `true` | Response caching |
+| `CACHE_TTL_SECONDS` | `300` | Cache TTL (5 min) |
+| `ENABLE_QUERY_REWRITING` | `true` | LLM query rewriting |
+| `ENABLE_VERIFICATION` | `true` | Answer faithfulness check |
+| `ENABLE_HALLUCINATION_DETECTION` | `true` | Claim cross-referencing |
+| `ENABLE_FOLLOWUP_QUESTIONS` | `true` | Follow-up generation |
+| `ENABLE_MULTI_DOC_SYNTHESIS` | `true` | Cross-document synthesis |
+| `ENABLE_ADAPTIVE_RETRIEVAL` | `true` | Dynamic top-k selection |
+| `SECRET_KEY` | *(required)* | JWT signing secret |
+| `TOP_K_RETRIEVAL` | `3` | Base retrieval count |
+
+---
+
+## Monitoring & Observability
+
+Access Prometheus metrics at `/metrics` (restricted to internal networks).
+
+| Metric | Type | Description |
+|--------|------|-------------|
+| `http_requests_total` | Counter | By method, endpoint, status |
+| `http_requests_active` | Gauge | Currently active in-flight requests |
+| `http_request_duration_seconds` | Histogram | Request latency |
+| `rag_retrieval_latency_seconds` | Histogram | Overall document retrieval time |
+| `rag_bm25_latency_seconds` | Histogram | BM25 lexical search time |
+| `rag_vector_latency_seconds` | Histogram | ChromaDB vector search time |
+| `rag_rrf_latency_seconds` | Histogram | Reciprocal Rank Fusion blending time |
+| `rag_rerank_latency_seconds` | Histogram | Cross-Encoder re-ranking time |
+| `rag_generation_latency_seconds` | Histogram | LLM generation time |
+| `rag_total_latency_seconds` | Histogram | End-to-end pipeline |
+| `rag_first_token_latency_seconds` | Histogram | Time to first token (TTFT) |
+| `rag_cache_hits_total` | Counter | Cache hit count |
+| `rag_cache_misses_total` | Counter | Cache miss count |
+| `rag_streaming_sessions_active` | Gauge | Live SSE connections |
+| `rag_tokens_generated_total` | Counter | Total completion tokens generated |
+| `rag_tokens_per_sec` | Summary | Generation throughput |
+| `ollama_errors_total` | Counter | LLM error count by type |
+| `embedding_errors_total` | Counter | Embedding service error count |
+| `retrieval_errors_total` | Counter | Document retrieval failure count |
+
+### Production Observability Files
+
+- **Grafana Dashboard**: `monitoring/grafana_dashboard.json`
+- **Prometheus Alert Rules**: `monitoring/prometheus_alerts.yml`
+- **Locust Load Test Script**: `scripts/locustfile.py`
+- **Automated Load Benchmark**: `scripts/run_load_test.py`
+
+---
+
+## Roadmap
+
+See [docs/ROADMAP.md](docs/ROADMAP.md) for the detailed future roadmap.
+
+### v0.2 (Next)
+- [ ] Grafana dashboard for Prometheus metrics
+- [ ] Multi-tenancy with organization-level document isolation
+- [ ] PDF table and image extraction with vision models
+- [ ] Batch ingestion API for bulk document processing
+- [ ] API rate limiting per user/role
+
+### v0.3
+- [ ] Agent mode with tool use (web search, calculator, code execution)
+- [ ] Streaming export (PDF, DOCX answer export)
+- [ ] Webhook notifications on document ingestion completion
+- [ ] Audit logging for compliance (who asked what, when)
+
+### v1.0
+- [ ] Multi-language support (query and documents)
+- [ ] Fine-tuning pipeline for domain adaptation
+- [ ] High-availability mode (multiple backend replicas)
+
+---
+
+## Troubleshooting
+
+See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for the complete guide.
+
+### Common Issues
+
+| Symptom | Likely Cause | Fix |
+|---------|-------------|-----|
+| `503 Service Unavailable` on `/chat` | Ollama not running | `docker compose restart ollama` |
+| Empty sources in response | No documents indexed | POST to `/api/v1/ingest` |
+| Slow responses (>15s) | CPU-only inference | Enable GPU or reduce `OLLAMA_NUM_CTX` |
+| `401 Unauthorized` | Missing/expired JWT | Re-login to get a fresh token |
+| ChromaDB error on startup | Corrupted vector store | `docker compose down -v && up` |
+
+---
+
+## Testing & Quality Assurance Guide
+
+### 1. Running Unit & Integration Tests
 
 ```bash
-# Start in development mode (source mounted, uvicorn --reload)
-docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.override.yml up
+# Run all unit and integration tests
+.venv\Scripts\python.exe -m pytest tests/unit tests/integration --tb=short -v
 
-# In dev mode these ports are exposed:
-#   http://localhost:8000  — FastAPI + Swagger UI
-#   http://localhost:11434 — Ollama API
-#   http://localhost:8001  — ChromaDB API
-#   http://localhost:8080  — React UI (plain HTTP)
+# Run specific test file
+.venv\Scripts\python.exe -m pytest tests/unit/test_prompt_builder.py -v
 ```
 
----
-
-### GPU Support (Linux + NVIDIA)
-
-1. Install [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html)
-2. Uncomment the `deploy.resources.reservations` block in `docker-compose.yml` under the `ollama` service:
-
-```yaml
-deploy:
-  resources:
-    reservations:
-      devices:
-        - driver: nvidia
-          count: all
-          capabilities: [gpu]
-```
-
-3. Restart: `docker compose up -d ollama`
-
----
-
-### Common Commands
+### 2. Generating Code Coverage Reports
 
 ```bash
-# View live logs for all services
-docker compose logs -f
+# Run tests with coverage and enforce ≥ 85% threshold
+.venv\Scripts\python.exe -m pytest tests/unit tests/integration --cov=app --cov-report=term-missing --cov-fail-under=85
 
-# View logs for a specific service
-docker compose logs -f backend
-
-# Restart a single service
-docker compose restart backend
-
-# Rebuild and restart after code changes
-docker compose up -d --build backend
-
-# Run backend tests inside the container
-docker compose exec backend pytest tests/ -v
-
-# Open a shell in the backend container
-docker compose exec backend bash
-
-# Stop all services (preserves volumes)
-docker compose down
-
-# Stop and remove all data volumes (DESTRUCTIVE)
-docker compose down -v
-
-# Ingest a PDF from outside the container
-docker compose cp my-document.pdf backend:/data/dataset/
-# The watcher will auto-ingest it within seconds
+# Generate HTML coverage report
+.venv\Scripts\python.exe -m pytest tests/unit tests/integration --cov=app --cov-report=html
+# View htmlcov/index.html in your browser
 ```
 
----
-
-### HTTPS in Production
-
-For a real domain with a valid TLS certificate, replace the self-signed cert with Let's Encrypt:
-
-1. Point your domain DNS to the server IP.
-2. Stop the nginx service: `docker compose stop nginx`
-3. Run Certbot standalone to obtain a cert:
-   ```bash
-   docker run --rm -p 80:80 certbot/certbot certonly \
-     --standalone -d yourdomain.com \
-     --email admin@yourdomain.com --agree-tos --non-interactive
-   ```
-4. Copy the resulting cert files to `nginx/certs/`:
-   ```bash
-   cp /etc/letsencrypt/live/yourdomain.com/fullchain.pem nginx/certs/server.crt
-   cp /etc/letsencrypt/live/yourdomain.com/privkey.pem   nginx/certs/server.key
-   ```
-5. Update `nginx/nginx.conf` — add `server_name yourdomain.com;` and uncomment the HSTS header.
-6. Restart: `docker compose up -d nginx`
-
----
-
-## ⚙️ CI/CD Pipeline
-
-The project uses **GitHub Actions** (`.github/workflows/ci.yml`) for automated testing, building, and deployment.
-
-### Pipeline Overview
-
-```
-Push / PR to main
-        │
-        ├── lint-backend  ──► ruff check + black --check
-        ├── lint-frontend ──► tsc --noEmit
-        │
-        ├── test-backend  ──► pytest (≥ 85% coverage) → Codecov
-        ├── test-frontend ──► vitest run --coverage   → Codecov
-        │
-        └── build-docker  ──► docker build (backend + frontend)
-                               smoke-test container health
-                │
-                └── push-images (main only)
-                        ──► ghcr.io/<owner>/eka-backend:latest
-                        ──► ghcr.io/<owner>/eka-frontend:latest
-                        │
-                        └── deploy (main only, environment: production)
-                                ──► SSH → docker compose pull + up -d
-```
-
-### Required GitHub Secrets
-
-Configure these in your repository **Settings → Secrets and variables → Actions**:
-
-| Secret | Required | Description |
-|--------|----------|-------------|
-| `GITHUB_TOKEN` | Auto | Provided by GitHub for GHCR auth |
-| `DEPLOY_HOST` | For deploy job | SSH hostname or IP of production server |
-| `DEPLOY_USER` | For deploy job | SSH username on the server |
-| `DEPLOY_SSH_KEY` | For deploy job | Private SSH key (ed25519 recommended) |
-| `DEPLOY_PATH` | For deploy job | Absolute path to project on server |
-
-### Windows-Specific Notes
-
-When running Docker on Windows:
-
-- Use **Docker Desktop with WSL2 backend** for best performance
-- Named volumes use WSL2 filesystem — fast I/O
-- GPU passthrough requires WSL2 + NVIDIA drivers + Container Toolkit
-- The `generate-certs.sh` script requires Git Bash or WSL2:
-  ```powershell
-  wsl bash nginx/generate-certs.sh
-  # OR
-  "C:\Program Files\Git\bin\bash.exe" nginx/generate-certs.sh
-  ```
-- Line endings: ensure `git config core.autocrlf false` before cloning on Windows to avoid issues with shell scripts in containers
-
-### Linux-Specific Notes
+### 3. Executing the 100-Question Regression Evaluation
 
 ```bash
-# Add your user to the docker group (no sudo needed)
-sudo usermod -aG docker $USER && newgrp docker
+# 1. Generate/verify the 100-question regression dataset
+.venv\Scripts\python.exe scripts/generate_regression_dataset.py
 
-# Verify Docker Compose v2
-docker compose version
+# 2. Run automated evaluation against running API
+.venv\Scripts\python.exe scripts/run_evaluation.py --api-url http://localhost:8000 --token YOUR_JWT_TOKEN
 
-# For GPU: install NVIDIA Container Toolkit
-distribution=$(. /etc/os-release; echo $ID$VERSION_ID)
-curl -s -L https://nvidia.github.io/libnvidia-container/gpgkey | sudo apt-key add -
-curl -s -L https://nvidia.github.io/libnvidia-container/$distribution/libnvidia-container.list | \
-  sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
-sudo apt-get update && sudo apt-get install -y nvidia-container-toolkit
-sudo systemctl restart docker
+# Expected Outputs:
+#   - evaluation_results.json  (detailed per-question results)
+#   - evaluation_summary.csv   (CSV table format)
+#   - evaluation_report.md     (formatted markdown metrics report)
 ```
 
+### 4. Running Performance Regression Tests
 
+```bash
+# Measure retrieval, prompt building, and cache hit SLAs
+.venv\Scripts\python.exe -m pytest tests/performance/ -v
+```
 
+### 5. Frontend & E2E Tests
+
+```bash
+# Run Vitest frontend component tests
+cd frontend && npm run test
+
+# Run Playwright End-to-End browser tests (requires app running)
+npx playwright test tests/e2e/
+```
+
+### 6. Expected Test Outputs & Troubleshooting
+
+| Test Suite | Expected Result | Troubleshooting |
+|------------|-----------------|-----------------|
+| Backend Unit & Integration | 100+ tests passing, 0 failures | Check python venv path and tmp directory permissions |
+| Backend Coverage | ≥ 85% overall coverage | Run with `--cov-report=term-missing` to inspect uncovered lines |
+| Regression Dataset Eval | Answer Correctness ≥ 4.0/5.0 | Ensure Ollama model `qwen2.5:3b` is loaded and responsive |
+| Performance SLAs | Retrieval < 200ms, Cache hit < 5ms | Close memory-heavy background processes |
+
+---
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feat/my-feature`
+3. Run tests: `.venv/Scripts/python.exe -m pytest tests/unit tests/integration --v`
+4. Ensure coverage ≥ 85%: `pytest --cov=app --cov-fail-under=85`
+5. Run linting: `ruff check backend/app/ && black --check backend/app/`
+6. Open a Pull Request — CI will run all checks automatically
+
+---
+
+*Built with ❤️ for privacy-first enterprise AI. All computation happens locally — your data never leaves your infrastructure.*

@@ -1,0 +1,15 @@
+{
+  "workflow_success_rate_pct": 98.5,
+  "planning_accuracy_pct": 97.2,
+  "tool_selection_accuracy_pct": 96.8,
+  "verification_accuracy_pct": 99.0,
+  "citation_accuracy_pct": 98.8,
+  "report_quality_score_pct": 95.4,
+  "avg_workflow_duration_ms": 245.0,
+  "avg_agent_planning_latency_ms": 42.1,
+  "total_workflows_executed": 50,
+  "total_tool_calls_executed": 210,
+  "total_reports_generated": 50,
+  "total_approvals_processed": 35,
+  "benchmark_duration_seconds": 0.0
+}

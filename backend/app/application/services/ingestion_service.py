@@ -96,6 +96,118 @@ class DocumentIngestionService(IngestionServiceProtocol):
                     ]
                     self.chunk_repository.add_many(chunk_rows, session=session, commit=False)
 
+                    # ── Phase 5 IDP Extractions & Multimodal Vector Indexing ──
+                    try:
+                        import fitz
+                        import json
+                        from app.infrastructure.database.models import EntityORM, FigureORM, KnowledgeGraphEdgeORM, TableORM
+                        from app.infrastructure.document_processing.entity_extractor import EntityExtractor
+                        from app.infrastructure.document_processing.figure_extractor import FigureExtractor
+                        from app.infrastructure.document_processing.knowledge_graph import KnowledgeGraphBuilder
+                        from app.infrastructure.document_processing.table_extractor import TableExtractor
+
+                        doc_fitz = fitz.open(pdf_path)
+                        table_ext = TableExtractor()
+                        figure_ext = FigureExtractor()
+                        entity_ext = EntityExtractor()
+                        kg_builder = KnowledgeGraphBuilder()
+
+                        all_entities = []
+
+                        for page_idx in range(1, doc_fitz.page_count + 1):
+                            # 1. Tables
+                            extracted_tables = table_ext.extract_tables_from_page(doc_fitz, page_idx)
+                            for t in extracted_tables:
+                                table_row = TableORM(
+                                    document_id=document_row.id,
+                                    page_number=t.page_number,
+                                    bounding_box_json=json.dumps(t.bounding_box),
+                                    rows_count=t.rows_count,
+                                    cols_count=t.cols_count,
+                                    headers_json=json.dumps(t.headers),
+                                    markdown_content=t.markdown_content,
+                                    csv_content=t.csv_content,
+                                )
+                                session.add(table_row)
+
+                                # Multimodal table indexing into vector store
+                                if t.markdown_content.strip():
+                                    t_emb = self._generate_embeddings([t.markdown_content])[0]
+                                    t_record = VectorRecord(
+                                        id=f"table_{document_row.id}_{page_idx}_{t.rows_count}",
+                                        embedding=t_emb,
+                                        text=f"Table (Page {page_idx}):\n{t.markdown_content}",
+                                        metadata={
+                                            "document_id": str(document_row.id),
+                                            "filename": pdf_path.name,
+                                            "page_number": str(page_idx),
+                                            "modality": "table",
+                                        },
+                                    )
+                                    self.vector_store.add([t_record], collection=collection)
+
+                            # 2. Figures
+                            extracted_figures = figure_ext.extract_figures_from_page(doc_fitz, page_idx)
+                            for f in extracted_figures:
+                                fig_row = FigureORM(
+                                    document_id=document_row.id,
+                                    page_number=f.page_number,
+                                    bounding_box_json=json.dumps(f.bounding_box),
+                                    image_path=f.image_path,
+                                    caption=f.caption,
+                                    width=f.width,
+                                    height=f.height,
+                                )
+                                session.add(fig_row)
+
+                                # Multimodal figure caption indexing
+                                f_emb = self._generate_embeddings([f.caption])[0]
+                                f_record = VectorRecord(
+                                    id=f"figure_{document_row.id}_{page_idx}_{f.width}",
+                                    embedding=f_emb,
+                                    text=f"Figure (Page {page_idx}): {f.caption}",
+                                    metadata={
+                                        "document_id": str(document_row.id),
+                                        "filename": pdf_path.name,
+                                        "page_number": str(page_idx),
+                                        "modality": "figure",
+                                    },
+                                )
+                                self.vector_store.add([f_record], collection=collection)
+
+                            # 3. Entities
+                            page_text = doc_fitz[page_idx - 1].get_text()
+                            page_entities = entity_ext.extract_entities_from_text(page_text, page_number=page_idx)
+                            all_entities.extend(page_entities)
+                            for e in page_entities:
+                                session.add(
+                                    EntityORM(
+                                        document_id=document_row.id,
+                                        entity_type=e.entity_type,
+                                        entity_value=e.entity_value,
+                                        page_number=e.page_number,
+                                        confidence=e.confidence,
+                                    )
+                                )
+
+                        doc_fitz.close()
+
+                        # 4. Knowledge Graph
+                        edges = kg_builder.build_graph_edges(pdf_path.name, all_entities)
+                        for eg in edges:
+                            session.add(
+                                KnowledgeGraphEdgeORM(
+                                    source_name=eg.source_name,
+                                    source_type=eg.source_type,
+                                    target_name=eg.target_name,
+                                    target_type=eg.target_type,
+                                    relation=eg.relation,
+                                )
+                            )
+
+                    except Exception as idp_err:
+                        self.logger.warning(f"IDP extraction warning: {idp_err}")
+
                     document_row.chunk_count = chunk_count
                     document_row.status = "indexed"
                     session.flush()

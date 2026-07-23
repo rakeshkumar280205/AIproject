@@ -51,6 +51,18 @@ async def ingest_pdf(
     if document_row is None:
         raise HTTPException(status_code=500, detail="Document was ingested but not found in SQLite")
 
+    from app.core.audit import log_audit_event
+    with container.sqlite_session_factory() as session:
+        log_audit_event(
+            session=session,
+            user_id=current_user.id,
+            username=current_user.username,
+            action="DOC_UPLOAD",
+            resource_type="document",
+            resource_id=str(document_id),
+            details={"filename": file.filename, "collection": collection},
+        )
+
     return IngestResponseSchema(
         document=IngestResponseDocumentSchema.model_validate(document_row),
     )

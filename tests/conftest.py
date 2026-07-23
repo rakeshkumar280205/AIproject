@@ -282,6 +282,7 @@ def mock_container(
         prompt_builder=prompt_builder,
         llm_service=llm_service,
         cache_service=cache_service,
+        session_factory=sqlite_session_factory,
     )
 
     container = AppContainer(settings=test_settings)

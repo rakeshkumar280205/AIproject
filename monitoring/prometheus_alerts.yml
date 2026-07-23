@@ -1,0 +1,56 @@
+groups:
+  - name: eka_production_alerts
+    rules:
+      - alert: OllamaUnavailable
+        expr: rate(ollama_errors_total[2m]) > 0.1 or up{job="ollama"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Ollama LLM Service is unavailable or returning errors"
+          description: "Ollama LLM service at instance {{ $labels.instance }} has error rate > 0.1 req/sec."
+
+      - alert: HighErrorRate
+        expr: sum(rate(http_requests_total{status_code=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) > 0.02
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High HTTP 5XX Error Rate (>2%)"
+          description: "HTTP 5XX error rate is {{ $value | humanizePercentage }} over 5m window."
+
+      - alert: HighLatencyP95
+        expr: histogram_quantile(0.95, sum(rate(rag_total_latency_seconds_bucket[5m])) by (le)) > 10.0
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "RAG P95 Latency exceeds 10 seconds"
+          description: "Current P95 latency is {{ $value | humanizeDuration }}."
+
+      - alert: CacheMissSpike
+        expr: sum(rate(rag_cache_misses_total[5m])) / (sum(rate(rag_cache_hits_total[5m])) + sum(rate(rag_cache_misses_total[5m]))) > 0.80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cache miss rate exceeds 80%"
+          description: "Cache miss rate is currently {{ $value | humanizePercentage }}."
+
+      - alert: RetrievalFailures
+        expr: sum(rate(retrieval_errors_total[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Document Retrieval Failure rate spiking"
+          description: "Retrieval failure rate is {{ $value }} errors/sec."
+
+      - alert: LowDiskSpace
+        expr: (node_filesystem_free_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) < 0.10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk space free is below 10%"
+          description: "Host storage volume free space is {{ $value | humanizePercentage }}."

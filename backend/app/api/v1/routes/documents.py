@@ -100,6 +100,18 @@ async def delete_document(
     await run_in_threadpool(container.chunk_repository.delete_by_document_id, document_id)
     deleted = await run_in_threadpool(container.document_repository.delete_by_id, document_id)
 
+    from app.core.audit import log_audit_event
+    with container.sqlite_session_factory() as session:
+        log_audit_event(
+            session=session,
+            user_id=current_user.id,
+            username=current_user.username,
+            action="DOC_DELETE",
+            resource_type="document",
+            resource_id=str(document_id),
+            details={"collection": target_collection},
+        )
+
     return DeleteDocumentResponseSchema(
         id=document_id,
         deleted=deleted,

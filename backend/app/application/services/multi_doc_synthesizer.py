@@ -7,7 +7,7 @@ findings from multiple documents rather than answering from each in isolation.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from app.core.logging import get_logger
@@ -33,6 +33,7 @@ class MultiDocSynthesizer:
     llm_service: Any
     logger: Any | None = None
     min_docs_for_synthesis: int = 2   # Only synthesize if ≥ this many distinct docs
+    _logger: Any = field(init=False, default=None)
 
     def __post_init__(self) -> None:
         self._logger = self.logger or get_logger(service="multi_doc_synthesizer")

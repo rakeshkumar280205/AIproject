@@ -4,13 +4,22 @@ from __future__ import annotations
 
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from time import perf_counter
 from typing import Any, Protocol, Sequence
 
 from app.application.services.reranker import create_reranker
 from app.core.logging import get_logger
-from app.core.metrics import EMBEDDING_ERRORS_TOTAL
+from app.core.metrics import (
+    EMBEDDING_ERRORS_TOTAL,
+    RAG_BM25_LATENCY_SECONDS,
+    RAG_RERANK_LATENCY_SECONDS,
+    RAG_RETRIEVAL_LATENCY_SECONDS,
+    RAG_RRF_LATENCY_SECONDS,
+    RAG_VECTOR_LATENCY_SECONDS,
+    RETRIEVAL_ERRORS_TOTAL,
+)
 from app.domain.models.retrieval import RetrievalResponse, RetrievalSource
 from app.domain.models.vector_store import VectorMatch
 from app.domain.services.retrieval_service import RetrievalService as RetrievalServiceProtocol
@@ -104,20 +113,24 @@ def reciprocal_rank_fusion(
     bm25_results: Sequence[VectorMatch],
     embedding_results: Sequence[VectorMatch],
     k: int = 60,
+    bm25_weight: float = 1.0,
+    vector_weight: float = 1.0,
 ) -> list[VectorMatch]:
-    """Combines rankings from BM25 and vector search using Reciprocal Rank Fusion (RRF)."""
+    """Combines rankings from BM25 and vector search using weighted Reciprocal Rank Fusion (RRF)."""
     rrf_scores: dict[str, float] = {}
     doc_map: dict[str, VectorMatch] = {}
 
-    def process_list(results: Sequence[VectorMatch]) -> None:
+    def process_list(results: Sequence[VectorMatch], weight: float) -> None:
+        if weight <= 0.0:
+            return
         for rank, match in enumerate(results, start=1):
             doc_id = match.id
             if doc_id not in doc_map:
                 doc_map[doc_id] = match
-            rrf_scores[doc_id] = rrf_scores.get(doc_id, 0.0) + (1.0 / (k + rank))
+            rrf_scores[doc_id] = rrf_scores.get(doc_id, 0.0) + (weight * (1.0 / (k + rank)))
 
-    process_list(bm25_results)
-    process_list(embedding_results)
+    process_list(bm25_results, bm25_weight)
+    process_list(embedding_results, vector_weight)
 
     # Sort doc IDs by their cumulative RRF score descending
     sorted_ids = sorted(rrf_scores.keys(), key=lambda x: rrf_scores[x], reverse=True)
@@ -145,6 +158,7 @@ class VectorRetrievalService(RetrievalServiceProtocol):
     settings: Settings
     llm_service: Any | None = None
     logger: Any | None = None
+    _logger: Any = field(init=False, default=None)
 
     def __post_init__(self) -> None:
         self._logger = self.logger or get_logger(service="retrieval")
@@ -163,15 +177,79 @@ class VectorRetrievalService(RetrievalServiceProtocol):
         retrieval_logger = self._logger.bind(top_k=effective_top_k, metadata_filter=filters, collection=collection)
         retrieval_logger.info("retrieval_started")
 
-        # 1. Fetch matching candidate chunks from vector store for BM25
-        try:
-            candidates = self.vector_store.get_all(metadata_filter=filters or None, collection=collection)
-        except (AttributeError, Exception):
-            # Graceful fallback if vector store mock/interface doesn't support get_all
-            candidates = []
+        enable_bm25 = getattr(self.settings, "enable_bm25_retrieval", True)
+        enable_vector = getattr(self.settings, "enable_vector_retrieval", True)
+        candidate_pool_size = getattr(self.settings, "reranker_candidate_pool", 20)
+        rrf_k = getattr(self.settings, "rrf_k", 60)
+        bm25_weight = getattr(self.settings, "rrf_bm25_weight", 1.0)
+        vector_weight = getattr(self.settings, "rrf_vector_weight", 1.0)
 
-        # If we have no candidate chunks matching filters, search is empty
-        if not candidates and filters:
+        t_ret_start = perf_counter()
+
+        # 1. Embedding vector search
+        embedding_matches: list[VectorMatch] = []
+        if enable_vector:
+            t_vec0 = perf_counter()
+            try:
+                query_embedding = self.embedding_model.get_text_embedding(question)
+                embedding_matches = list(
+                    self.vector_store.search(
+                        query_embedding=query_embedding,
+                        top_k=candidate_pool_size,
+                        metadata_filter=filters or None,
+                        collection=collection,
+                    )
+                )
+                RAG_VECTOR_LATENCY_SECONDS.observe(perf_counter() - t_vec0)
+            except Exception as err:
+                EMBEDDING_ERRORS_TOTAL.labels(error_type=type(err).__name__).inc()
+                RETRIEVAL_ERRORS_TOTAL.labels(error_type=type(err).__name__).inc()
+                retrieval_logger.exception("retrieval_failed")
+                raise
+
+        # 2. Fetch candidates for BM25 search
+        bm25_matches: list[VectorMatch] = []
+        if enable_bm25:
+            t_bm250 = perf_counter()
+            try:
+                candidates = list(
+                    self.vector_store.get_all(metadata_filter=filters or None, collection=collection)
+                )
+            except (AttributeError, Exception):
+                candidates = []
+
+            if not candidates and embedding_matches:
+                candidates = list(embedding_matches)
+
+            # Filter candidates for custom filters (e.g. page_range, department, date)
+            if filters and candidates:
+                candidates = [c for c in candidates if self._matches_filter(c.metadata, filters)]
+
+            if candidates:
+                bm25_retriever = BM25Retriever(candidates)
+                bm25_matches = bm25_retriever.search(question, top_k=candidate_pool_size)
+            RAG_BM25_LATENCY_SECONDS.observe(perf_counter() - t_bm250)
+
+        # 3. Score Fusion (RRF)
+        t_rrf0 = perf_counter()
+        if enable_bm25 and enable_vector and bm25_matches and embedding_matches:
+            fused_matches = reciprocal_rank_fusion(
+                bm25_matches,
+                embedding_matches,
+                k=rrf_k,
+                bm25_weight=bm25_weight,
+                vector_weight=vector_weight,
+            )
+        elif enable_bm25 and bm25_matches:
+            fused_matches = bm25_matches
+        elif enable_vector and embedding_matches:
+            fused_matches = embedding_matches
+        else:
+            fused_matches = []
+        RAG_RRF_LATENCY_SECONDS.observe(perf_counter() - t_rrf0)
+
+        # If empty candidates after filters
+        if not fused_matches and filters:
             response = RetrievalResponse(
                 question=question,
                 top_k=effective_top_k,
@@ -179,45 +257,25 @@ class VectorRetrievalService(RetrievalServiceProtocol):
                 sources=(),
                 metadata_filter=filters,
             )
+            RAG_RETRIEVAL_LATENCY_SECONDS.observe(perf_counter() - t_ret_start)
             retrieval_logger.bind(result_count=0).info("retrieval_completed")
             return response
 
-        try:
-            # 2. Embedding vector search
-            query_embedding = self.embedding_model.get_text_embedding(question)
-            embedding_matches = self.vector_store.search(
-                query_embedding=query_embedding,
-                top_k=20,  # Intermediate top candidates
-                metadata_filter=filters or None,
-                collection=collection,
-            )
-        except Exception as err:
-            EMBEDDING_ERRORS_TOTAL.labels(error_type=type(err).__name__).inc()
-            retrieval_logger.exception("retrieval_failed")
-            raise
+        # 4. Candidate Pool for Re-ranking
+        candidate_subset = fused_matches[:candidate_pool_size]
 
-        # If candidates is empty (e.g. mock objects/legacy store), fallback directly to embedding matches
-        if not candidates:
-            candidates = list(embedding_matches)
-
-        # 3. BM25 Search
-        bm25_retriever = BM25Retriever(candidates)
-        bm25_matches = bm25_retriever.search(question, top_k=20)
-
-        # 4. Reciprocal Rank Fusion (RRF)
-        fused_matches = reciprocal_rank_fusion(bm25_matches, embedding_matches)
-
-        # 5. Extract top 20 candidates for re-ranking
-        candidate_subset = fused_matches[:20]
-
-        # 6. Cross-Encoder Re-ranking
+        # 5. Cross-Encoder Re-ranking
+        t_rerank0 = perf_counter()
         reranker = create_reranker(self.settings, self.llm_service)
         reranked_matches = reranker.rerank(question, candidate_subset)
+        RAG_RERANK_LATENCY_SECONDS.observe(perf_counter() - t_rerank0)
 
-        # 7. Take final best top_k sources
+        # 6. Take final best top_k sources
         final_matches = reranked_matches[:effective_top_k]
 
         sources = tuple(self._to_source(match, question) for match in final_matches)
+        RAG_RETRIEVAL_LATENCY_SECONDS.observe(perf_counter() - t_ret_start)
+
         response = RetrievalResponse(
             question=question,
             top_k=effective_top_k,
@@ -270,6 +328,41 @@ class VectorRetrievalService(RetrievalServiceProtocol):
             if str(key).strip() and str(value).strip()
         }
         return normalized
+
+    @staticmethod
+    def _matches_filter(metadata: dict[str, Any] | None, filters: dict[str, str]) -> bool:
+        if not filters:
+            return True
+        meta = metadata if isinstance(metadata, dict) else {}
+        for k, v in filters.items():
+            val = v.strip().lower()
+            if not val:
+                continue
+            if k == "page_range":
+                try:
+                    page_num = int(meta.get("page_number") or meta.get("page") or 0)
+                    if "-" in val:
+                        start_s, end_s = val.split("-", 1)
+                        if not (int(start_s.strip()) <= page_num <= int(end_s.strip())):
+                            return False
+                    elif "," in val:
+                        pages = [int(p.strip()) for p in val.split(",")]
+                        if page_num not in pages:
+                            return False
+                    else:
+                        if page_num != int(val):
+                            return False
+                except ValueError:
+                    pass
+            elif k in ("document", "filename"):
+                doc_val = str(meta.get("filename") or meta.get("document") or "").lower()
+                if val not in doc_val:
+                    return False
+            else:
+                meta_val = str(meta.get(k) or "").strip().lower()
+                if val != meta_val and val not in meta_val:
+                    return False
+        return True
 
     @staticmethod
     def _validate_question(question: str) -> None:

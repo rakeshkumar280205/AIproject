@@ -6,7 +6,7 @@ computed, including individual factor contributions and an English narrative.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from statistics import fmean
 from typing import Any
 
@@ -36,6 +36,7 @@ class ConfidenceExplainer:
     """Build a detailed confidence breakdown from all pipeline signals."""
 
     logger: Any | None = None
+    _logger: Any = field(init=False, default=None)
 
     def __post_init__(self) -> None:
         self._logger = self.logger or get_logger(service="confidence_explainer")

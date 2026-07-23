@@ -9,30 +9,32 @@ Strategy:
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from app.core.logging import get_logger
 from app.domain.models.rag import HallucinationReport
 from app.domain.models.retrieval import RetrievalSource
+from app.domain.services.hallucination_detector import HallucinationDetector as HallucinationDetectorProtocol
 
 
-_CLAIM_EXTRACT_SYSTEM = (
-    "You are a factual claim extractor. "
-    "Given a short answer, extract each distinct factual claim as a separate line. "
-    "Output ONLY the claims — one per line — with no numbering, no bullet points, no explanation. "
-    "Ignore opinion, filler, and citation markers like [1]. "
+_CLAIM_EXTRACTION_SYSTEM = (
+    "You are an analytical claim extractor. "
+    "Extract all distinct factual claims from the provided text into a JSON array of strings. "
+    "Include only standalone factual assertions (dates, numbers, specs, actions, causal statements). "
+    'Respond ONLY with a valid JSON array, e.g. ["claim 1", "claim 2"]. '
     "Max 8 claims."
 )
 
 
 @dataclass(slots=True)
-class LLMHallucinationDetector:
+class LLMHallucinationDetector(HallucinationDetectorProtocol):
     """Detect ungrounded claims in the generated answer."""
 
     llm_service: Any
     logger: Any | None = None
     similarity_threshold: float = 0.30   # Fraction of claim words that must appear in sources
+    _logger: Any = field(init=False, default=None)
 
     def __post_init__(self) -> None:
         self._logger = self.logger or get_logger(service="hallucination_detector")
@@ -96,7 +98,7 @@ class LLMHallucinationDetector:
         try:
             response = self.llm_service.generate(
                 prompt=f"Answer:\n{answer[:600]}",
-                system_prompt=_CLAIM_EXTRACT_SYSTEM,
+                system_prompt=_CLAIM_EXTRACTION_SYSTEM,
             )
             raw_lines = response.response.strip().splitlines()
             claims = [

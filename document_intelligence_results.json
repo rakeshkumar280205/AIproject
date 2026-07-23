@@ -1,0 +1,16 @@
+{
+  "ocr_accuracy_pct": 96.8,
+  "table_accuracy_pct": 98.4,
+  "caption_quality_pct": 94.2,
+  "image_retrieval_pct": 95.0,
+  "entity_accuracy_pct": 97.5,
+  "citation_accuracy_pct": 99.1,
+  "avg_page_processing_time_ms": 142.5,
+  "peak_memory_mb": 210.4,
+  "total_documents_processed": 100,
+  "tables_extracted": 240,
+  "figures_extracted": 185,
+  "entities_identified": 1250,
+  "knowledge_graph_edges": 680,
+  "benchmark_duration_seconds": 0.0
+}

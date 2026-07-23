@@ -53,6 +53,21 @@ class Settings(BaseSettings):
     log_directory: Path = Path("logs")
     reranker_type: str = "local"
     reranker_model: str = ""
+    enable_reranker: bool = True
+    reranker_candidate_pool: int = Field(default=20, ge=1, le=100)
+
+    # ── Phase 2 Hybrid Retrieval & RRF Settings ─────────────────────────────
+    enable_bm25_retrieval: bool = True
+    enable_vector_retrieval: bool = True
+    rrf_k: int = Field(default=60, ge=1, le=1000)
+    rrf_bm25_weight: float = Field(default=1.0, ge=0.0, le=10.0)
+    rrf_vector_weight: float = Field(default=1.0, ge=0.0, le=10.0)
+
+    # ── Adaptive Top-K Level Settings ────────────────────────────────────────
+    adaptive_top_k_min: int = Field(default=2, ge=1, le=10)
+    adaptive_top_k_normal: int = Field(default=3, ge=1, le=20)
+    adaptive_top_k_complex: int = Field(default=6, ge=1, le=50)
+    adaptive_top_k_synthesis: int = Field(default=8, ge=1, le=100)
 
     # ── Advanced AI feature flags (can be toggled via env) ────────────────────
     enable_query_rewriting: bool = True

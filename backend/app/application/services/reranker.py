@@ -180,6 +180,8 @@ class HuggingFaceReranker:
 
 def create_reranker(settings: Settings, llm_service: Any = None) -> CrossEncoderReranker:
     """Factory builder for the active reranker config."""
+    if not getattr(settings, "enable_reranker", True):
+        return BypassReranker()
     rerank_type = settings.reranker_type.strip().lower()
     if rerank_type == "none":
         return BypassReranker()

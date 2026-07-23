@@ -8,7 +8,7 @@ Two strategies:
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from app.core.logging import get_logger
@@ -35,6 +35,7 @@ class LLMQueryRewriter:
     llm_service: Any
     logger: Any | None = None
     min_rewrite_length: int = 15   # Only rewrite queries shorter than this
+    _logger: Any = field(init=False, default=None)
 
     def __post_init__(self) -> None:
         self._logger = self.logger or get_logger(service="query_rewriter")

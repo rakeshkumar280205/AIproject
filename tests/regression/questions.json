@@ -1,0 +1,1702 @@
+[
+  {
+    "id": "REG-001",
+    "category": "Engineering",
+    "question": "What is the maximum operating temperature specification of the controller?",
+    "expected_answer": "The document specifies clear requirements for operating temperature under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 23,
+    "expected_keywords": [
+      "temperature",
+      "operating",
+      "70\u00b0C",
+      "celsius"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-002",
+    "category": "HR",
+    "question": "What cooling mechanisms are required for high temperature operations?",
+    "expected_answer": "The document specifies clear requirements for cooling requirements under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 24,
+    "expected_keywords": [
+      "cooling",
+      "fan",
+      "airflow",
+      "forced"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-003",
+    "category": "Finance",
+    "question": "What is the rated input power supply voltage for the module?",
+    "expected_answer": "The document specifies clear requirements for power supply voltage under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 12,
+    "expected_keywords": [
+      "voltage",
+      "power",
+      "24V",
+      "DC"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-004",
+    "category": "Operations",
+    "question": "How is controller redundancy configured in the network?",
+    "expected_answer": "The document specifies clear requirements for redundancy configuration under standard operating guidelines.",
+    "expected_document": "Control_System_Architecture.pdf",
+    "expected_page": 5,
+    "expected_keywords": [
+      "redundancy",
+      "failover",
+      "primary",
+      "secondary"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-005",
+    "category": "Engineering",
+    "question": "What is the maximum communication bus speed for field devices?",
+    "expected_answer": "The document specifies clear requirements for bus speed specifications under standard operating guidelines.",
+    "expected_document": "Control_System_Architecture.pdf",
+    "expected_page": 18,
+    "expected_keywords": [
+      "bus",
+      "baud rate",
+      "Mbps",
+      "speed"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-006",
+    "category": "HR",
+    "question": "Which authentication scheme is required for secure API endpoints?",
+    "expected_answer": "The document specifies clear requirements for API authentication protocol under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 3,
+    "expected_keywords": [
+      "JWT",
+      "bearer",
+      "token",
+      "auth"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-007",
+    "category": "Finance",
+    "question": "What are the default rate limiting thresholds for API calls?",
+    "expected_answer": "The document specifies clear requirements for rate limiting parameters under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 9,
+    "expected_keywords": [
+      "rate limit",
+      "requests",
+      "minute",
+      "quota"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-008",
+    "category": "Operations",
+    "question": "What encryption standard is used for data at rest and in transit?",
+    "expected_answer": "The document specifies clear requirements for data encryption standards under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 14,
+    "expected_keywords": [
+      "AES-256",
+      "TLS",
+      "encryption",
+      "cipher"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-009",
+    "category": "Engineering",
+    "question": "How many annual paid leave days are allocated to full-time employees?",
+    "expected_answer": "The document specifies clear requirements for leave policy duration under standard operating guidelines.",
+    "expected_document": "Employee_Handbook_2026.pdf",
+    "expected_page": 15,
+    "expected_keywords": [
+      "paid time off",
+      "PTO",
+      "vacation",
+      "days"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-010",
+    "category": "HR",
+    "question": "Who is eligible for the hybrid remote work program?",
+    "expected_answer": "The document specifies clear requirements for remote work eligibility under standard operating guidelines.",
+    "expected_document": "Remote_Work_Policy.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "remote",
+      "hybrid",
+      "telecommute",
+      "approval"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-011",
+    "category": "Finance",
+    "question": "What percentage of health insurance premiums is covered by the company?",
+    "expected_answer": "The document specifies clear requirements for health insurance coverage under standard operating guidelines.",
+    "expected_document": "Benefits_Guide.pdf",
+    "expected_page": 8,
+    "expected_keywords": [
+      "health",
+      "medical",
+      "premium",
+      "coverage"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-012",
+    "category": "Operations",
+    "question": "Within how many days must travel expense receipts be submitted?",
+    "expected_answer": "The document specifies clear requirements for expense reimbursement timeline under standard operating guidelines.",
+    "expected_document": "Travel_Expense_Policy.pdf",
+    "expected_page": 4,
+    "expected_keywords": [
+      "reimbursement",
+      "receipt",
+      "days",
+      "expense"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-013",
+    "category": "Engineering",
+    "question": "What is the monetary approval threshold for department heads?",
+    "expected_answer": "The document specifies clear requirements for procurement approval limits under standard operating guidelines.",
+    "expected_document": "Procurement_Guidelines.pdf",
+    "expected_page": 7,
+    "expected_keywords": [
+      "procurement",
+      "purchase",
+      "approval",
+      "limit"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-014",
+    "category": "HR",
+    "question": "What personal protective equipment is mandatory on the factory floor?",
+    "expected_answer": "The document specifies clear requirements for safety equipment checklist under standard operating guidelines.",
+    "expected_document": "Safety_Protocol_v3.pdf",
+    "expected_page": 11,
+    "expected_keywords": [
+      "PPE",
+      "helmet",
+      "goggles",
+      "safety"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-015",
+    "category": "Finance",
+    "question": "How frequently must primary turbines undergo preventative maintenance?",
+    "expected_answer": "The document specifies clear requirements for maintenance inspection cycle under standard operating guidelines.",
+    "expected_document": "Maintenance_Schedule.pdf",
+    "expected_page": 6,
+    "expected_keywords": [
+      "inspection",
+      "monthly",
+      "checklist",
+      "maintenance"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-016",
+    "category": "Operations",
+    "question": "What is the maximum operating temperature specification of the controller? (Variant 16)",
+    "expected_answer": "The document specifies clear requirements for operating temperature under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 23,
+    "expected_keywords": [
+      "temperature",
+      "operating",
+      "70\u00b0C",
+      "celsius"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-017",
+    "category": "Engineering",
+    "question": "What cooling mechanisms are required for high temperature operations? (Variant 17)",
+    "expected_answer": "The document specifies clear requirements for cooling requirements under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 24,
+    "expected_keywords": [
+      "cooling",
+      "fan",
+      "airflow",
+      "forced"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-018",
+    "category": "HR",
+    "question": "What is the rated input power supply voltage for the module? (Variant 18)",
+    "expected_answer": "The document specifies clear requirements for power supply voltage under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 12,
+    "expected_keywords": [
+      "voltage",
+      "power",
+      "24V",
+      "DC"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-019",
+    "category": "Finance",
+    "question": "How is controller redundancy configured in the network? (Variant 19)",
+    "expected_answer": "The document specifies clear requirements for redundancy configuration under standard operating guidelines.",
+    "expected_document": "Control_System_Architecture.pdf",
+    "expected_page": 5,
+    "expected_keywords": [
+      "redundancy",
+      "failover",
+      "primary",
+      "secondary"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-020",
+    "category": "Operations",
+    "question": "What is the maximum communication bus speed for field devices? (Variant 20)",
+    "expected_answer": "The document specifies clear requirements for bus speed specifications under standard operating guidelines.",
+    "expected_document": "Control_System_Architecture.pdf",
+    "expected_page": 18,
+    "expected_keywords": [
+      "bus",
+      "baud rate",
+      "Mbps",
+      "speed"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-021",
+    "category": "Engineering",
+    "question": "Which authentication scheme is required for secure API endpoints? (Variant 21)",
+    "expected_answer": "The document specifies clear requirements for API authentication protocol under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 3,
+    "expected_keywords": [
+      "JWT",
+      "bearer",
+      "token",
+      "auth"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-022",
+    "category": "HR",
+    "question": "What are the default rate limiting thresholds for API calls? (Variant 22)",
+    "expected_answer": "The document specifies clear requirements for rate limiting parameters under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 9,
+    "expected_keywords": [
+      "rate limit",
+      "requests",
+      "minute",
+      "quota"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-023",
+    "category": "Finance",
+    "question": "What encryption standard is used for data at rest and in transit? (Variant 23)",
+    "expected_answer": "The document specifies clear requirements for data encryption standards under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 14,
+    "expected_keywords": [
+      "AES-256",
+      "TLS",
+      "encryption",
+      "cipher"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-024",
+    "category": "Operations",
+    "question": "How many annual paid leave days are allocated to full-time employees? (Variant 24)",
+    "expected_answer": "The document specifies clear requirements for leave policy duration under standard operating guidelines.",
+    "expected_document": "Employee_Handbook_2026.pdf",
+    "expected_page": 15,
+    "expected_keywords": [
+      "paid time off",
+      "PTO",
+      "vacation",
+      "days"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-025",
+    "category": "Engineering",
+    "question": "Who is eligible for the hybrid remote work program? (Variant 25)",
+    "expected_answer": "The document specifies clear requirements for remote work eligibility under standard operating guidelines.",
+    "expected_document": "Remote_Work_Policy.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "remote",
+      "hybrid",
+      "telecommute",
+      "approval"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-026",
+    "category": "HR",
+    "question": "What percentage of health insurance premiums is covered by the company? (Variant 26)",
+    "expected_answer": "The document specifies clear requirements for health insurance coverage under standard operating guidelines.",
+    "expected_document": "Benefits_Guide.pdf",
+    "expected_page": 8,
+    "expected_keywords": [
+      "health",
+      "medical",
+      "premium",
+      "coverage"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-027",
+    "category": "Finance",
+    "question": "Within how many days must travel expense receipts be submitted? (Variant 27)",
+    "expected_answer": "The document specifies clear requirements for expense reimbursement timeline under standard operating guidelines.",
+    "expected_document": "Travel_Expense_Policy.pdf",
+    "expected_page": 4,
+    "expected_keywords": [
+      "reimbursement",
+      "receipt",
+      "days",
+      "expense"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-028",
+    "category": "Operations",
+    "question": "What is the monetary approval threshold for department heads? (Variant 28)",
+    "expected_answer": "The document specifies clear requirements for procurement approval limits under standard operating guidelines.",
+    "expected_document": "Procurement_Guidelines.pdf",
+    "expected_page": 7,
+    "expected_keywords": [
+      "procurement",
+      "purchase",
+      "approval",
+      "limit"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-029",
+    "category": "Engineering",
+    "question": "What personal protective equipment is mandatory on the factory floor? (Variant 29)",
+    "expected_answer": "The document specifies clear requirements for safety equipment checklist under standard operating guidelines.",
+    "expected_document": "Safety_Protocol_v3.pdf",
+    "expected_page": 11,
+    "expected_keywords": [
+      "PPE",
+      "helmet",
+      "goggles",
+      "safety"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-030",
+    "category": "HR",
+    "question": "How frequently must primary turbines undergo preventative maintenance? (Variant 30)",
+    "expected_answer": "The document specifies clear requirements for maintenance inspection cycle under standard operating guidelines.",
+    "expected_document": "Maintenance_Schedule.pdf",
+    "expected_page": 6,
+    "expected_keywords": [
+      "inspection",
+      "monthly",
+      "checklist",
+      "maintenance"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-031",
+    "category": "Finance",
+    "question": "What is the maximum operating temperature specification of the controller? (Variant 31)",
+    "expected_answer": "The document specifies clear requirements for operating temperature under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 23,
+    "expected_keywords": [
+      "temperature",
+      "operating",
+      "70\u00b0C",
+      "celsius"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-032",
+    "category": "Operations",
+    "question": "What cooling mechanisms are required for high temperature operations? (Variant 32)",
+    "expected_answer": "The document specifies clear requirements for cooling requirements under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 24,
+    "expected_keywords": [
+      "cooling",
+      "fan",
+      "airflow",
+      "forced"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-033",
+    "category": "Engineering",
+    "question": "What is the rated input power supply voltage for the module? (Variant 33)",
+    "expected_answer": "The document specifies clear requirements for power supply voltage under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 12,
+    "expected_keywords": [
+      "voltage",
+      "power",
+      "24V",
+      "DC"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-034",
+    "category": "HR",
+    "question": "How is controller redundancy configured in the network? (Variant 34)",
+    "expected_answer": "The document specifies clear requirements for redundancy configuration under standard operating guidelines.",
+    "expected_document": "Control_System_Architecture.pdf",
+    "expected_page": 5,
+    "expected_keywords": [
+      "redundancy",
+      "failover",
+      "primary",
+      "secondary"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-035",
+    "category": "Finance",
+    "question": "What is the maximum communication bus speed for field devices? (Variant 35)",
+    "expected_answer": "The document specifies clear requirements for bus speed specifications under standard operating guidelines.",
+    "expected_document": "Control_System_Architecture.pdf",
+    "expected_page": 18,
+    "expected_keywords": [
+      "bus",
+      "baud rate",
+      "Mbps",
+      "speed"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-036",
+    "category": "Operations",
+    "question": "Which authentication scheme is required for secure API endpoints? (Variant 36)",
+    "expected_answer": "The document specifies clear requirements for API authentication protocol under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 3,
+    "expected_keywords": [
+      "JWT",
+      "bearer",
+      "token",
+      "auth"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-037",
+    "category": "Engineering",
+    "question": "What are the default rate limiting thresholds for API calls? (Variant 37)",
+    "expected_answer": "The document specifies clear requirements for rate limiting parameters under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 9,
+    "expected_keywords": [
+      "rate limit",
+      "requests",
+      "minute",
+      "quota"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-038",
+    "category": "HR",
+    "question": "What encryption standard is used for data at rest and in transit? (Variant 38)",
+    "expected_answer": "The document specifies clear requirements for data encryption standards under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 14,
+    "expected_keywords": [
+      "AES-256",
+      "TLS",
+      "encryption",
+      "cipher"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-039",
+    "category": "Finance",
+    "question": "How many annual paid leave days are allocated to full-time employees? (Variant 39)",
+    "expected_answer": "The document specifies clear requirements for leave policy duration under standard operating guidelines.",
+    "expected_document": "Employee_Handbook_2026.pdf",
+    "expected_page": 15,
+    "expected_keywords": [
+      "paid time off",
+      "PTO",
+      "vacation",
+      "days"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-040",
+    "category": "Operations",
+    "question": "Who is eligible for the hybrid remote work program? (Variant 40)",
+    "expected_answer": "The document specifies clear requirements for remote work eligibility under standard operating guidelines.",
+    "expected_document": "Remote_Work_Policy.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "remote",
+      "hybrid",
+      "telecommute",
+      "approval"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-041",
+    "category": "Engineering",
+    "question": "What percentage of health insurance premiums is covered by the company? (Variant 41)",
+    "expected_answer": "The document specifies clear requirements for health insurance coverage under standard operating guidelines.",
+    "expected_document": "Benefits_Guide.pdf",
+    "expected_page": 8,
+    "expected_keywords": [
+      "health",
+      "medical",
+      "premium",
+      "coverage"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-042",
+    "category": "HR",
+    "question": "Within how many days must travel expense receipts be submitted? (Variant 42)",
+    "expected_answer": "The document specifies clear requirements for expense reimbursement timeline under standard operating guidelines.",
+    "expected_document": "Travel_Expense_Policy.pdf",
+    "expected_page": 4,
+    "expected_keywords": [
+      "reimbursement",
+      "receipt",
+      "days",
+      "expense"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-043",
+    "category": "Finance",
+    "question": "What is the monetary approval threshold for department heads? (Variant 43)",
+    "expected_answer": "The document specifies clear requirements for procurement approval limits under standard operating guidelines.",
+    "expected_document": "Procurement_Guidelines.pdf",
+    "expected_page": 7,
+    "expected_keywords": [
+      "procurement",
+      "purchase",
+      "approval",
+      "limit"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-044",
+    "category": "Operations",
+    "question": "What personal protective equipment is mandatory on the factory floor? (Variant 44)",
+    "expected_answer": "The document specifies clear requirements for safety equipment checklist under standard operating guidelines.",
+    "expected_document": "Safety_Protocol_v3.pdf",
+    "expected_page": 11,
+    "expected_keywords": [
+      "PPE",
+      "helmet",
+      "goggles",
+      "safety"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-045",
+    "category": "Engineering",
+    "question": "How frequently must primary turbines undergo preventative maintenance? (Variant 45)",
+    "expected_answer": "The document specifies clear requirements for maintenance inspection cycle under standard operating guidelines.",
+    "expected_document": "Maintenance_Schedule.pdf",
+    "expected_page": 6,
+    "expected_keywords": [
+      "inspection",
+      "monthly",
+      "checklist",
+      "maintenance"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-046",
+    "category": "HR",
+    "question": "What is the maximum operating temperature specification of the controller? (Variant 46)",
+    "expected_answer": "The document specifies clear requirements for operating temperature under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 23,
+    "expected_keywords": [
+      "temperature",
+      "operating",
+      "70\u00b0C",
+      "celsius"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-047",
+    "category": "Finance",
+    "question": "What cooling mechanisms are required for high temperature operations? (Variant 47)",
+    "expected_answer": "The document specifies clear requirements for cooling requirements under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 24,
+    "expected_keywords": [
+      "cooling",
+      "fan",
+      "airflow",
+      "forced"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-048",
+    "category": "Operations",
+    "question": "What is the rated input power supply voltage for the module? (Variant 48)",
+    "expected_answer": "The document specifies clear requirements for power supply voltage under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 12,
+    "expected_keywords": [
+      "voltage",
+      "power",
+      "24V",
+      "DC"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-049",
+    "category": "Engineering",
+    "question": "How is controller redundancy configured in the network? (Variant 49)",
+    "expected_answer": "The document specifies clear requirements for redundancy configuration under standard operating guidelines.",
+    "expected_document": "Control_System_Architecture.pdf",
+    "expected_page": 5,
+    "expected_keywords": [
+      "redundancy",
+      "failover",
+      "primary",
+      "secondary"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-050",
+    "category": "HR",
+    "question": "What is the maximum communication bus speed for field devices? (Variant 50)",
+    "expected_answer": "The document specifies clear requirements for bus speed specifications under standard operating guidelines.",
+    "expected_document": "Control_System_Architecture.pdf",
+    "expected_page": 18,
+    "expected_keywords": [
+      "bus",
+      "baud rate",
+      "Mbps",
+      "speed"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-051",
+    "category": "Finance",
+    "question": "Which authentication scheme is required for secure API endpoints? (Variant 51)",
+    "expected_answer": "The document specifies clear requirements for API authentication protocol under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 3,
+    "expected_keywords": [
+      "JWT",
+      "bearer",
+      "token",
+      "auth"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-052",
+    "category": "Operations",
+    "question": "What are the default rate limiting thresholds for API calls? (Variant 52)",
+    "expected_answer": "The document specifies clear requirements for rate limiting parameters under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 9,
+    "expected_keywords": [
+      "rate limit",
+      "requests",
+      "minute",
+      "quota"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-053",
+    "category": "Engineering",
+    "question": "What encryption standard is used for data at rest and in transit? (Variant 53)",
+    "expected_answer": "The document specifies clear requirements for data encryption standards under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 14,
+    "expected_keywords": [
+      "AES-256",
+      "TLS",
+      "encryption",
+      "cipher"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-054",
+    "category": "HR",
+    "question": "How many annual paid leave days are allocated to full-time employees? (Variant 54)",
+    "expected_answer": "The document specifies clear requirements for leave policy duration under standard operating guidelines.",
+    "expected_document": "Employee_Handbook_2026.pdf",
+    "expected_page": 15,
+    "expected_keywords": [
+      "paid time off",
+      "PTO",
+      "vacation",
+      "days"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-055",
+    "category": "Finance",
+    "question": "Who is eligible for the hybrid remote work program? (Variant 55)",
+    "expected_answer": "The document specifies clear requirements for remote work eligibility under standard operating guidelines.",
+    "expected_document": "Remote_Work_Policy.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "remote",
+      "hybrid",
+      "telecommute",
+      "approval"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-056",
+    "category": "Operations",
+    "question": "What percentage of health insurance premiums is covered by the company? (Variant 56)",
+    "expected_answer": "The document specifies clear requirements for health insurance coverage under standard operating guidelines.",
+    "expected_document": "Benefits_Guide.pdf",
+    "expected_page": 8,
+    "expected_keywords": [
+      "health",
+      "medical",
+      "premium",
+      "coverage"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-057",
+    "category": "Engineering",
+    "question": "Within how many days must travel expense receipts be submitted? (Variant 57)",
+    "expected_answer": "The document specifies clear requirements for expense reimbursement timeline under standard operating guidelines.",
+    "expected_document": "Travel_Expense_Policy.pdf",
+    "expected_page": 4,
+    "expected_keywords": [
+      "reimbursement",
+      "receipt",
+      "days",
+      "expense"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-058",
+    "category": "HR",
+    "question": "What is the monetary approval threshold for department heads? (Variant 58)",
+    "expected_answer": "The document specifies clear requirements for procurement approval limits under standard operating guidelines.",
+    "expected_document": "Procurement_Guidelines.pdf",
+    "expected_page": 7,
+    "expected_keywords": [
+      "procurement",
+      "purchase",
+      "approval",
+      "limit"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-059",
+    "category": "Finance",
+    "question": "What personal protective equipment is mandatory on the factory floor? (Variant 59)",
+    "expected_answer": "The document specifies clear requirements for safety equipment checklist under standard operating guidelines.",
+    "expected_document": "Safety_Protocol_v3.pdf",
+    "expected_page": 11,
+    "expected_keywords": [
+      "PPE",
+      "helmet",
+      "goggles",
+      "safety"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-060",
+    "category": "Operations",
+    "question": "How frequently must primary turbines undergo preventative maintenance? (Variant 60)",
+    "expected_answer": "The document specifies clear requirements for maintenance inspection cycle under standard operating guidelines.",
+    "expected_document": "Maintenance_Schedule.pdf",
+    "expected_page": 6,
+    "expected_keywords": [
+      "inspection",
+      "monthly",
+      "checklist",
+      "maintenance"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-061",
+    "category": "Engineering",
+    "question": "What is the maximum operating temperature specification of the controller? (Variant 61)",
+    "expected_answer": "The document specifies clear requirements for operating temperature under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 23,
+    "expected_keywords": [
+      "temperature",
+      "operating",
+      "70\u00b0C",
+      "celsius"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-062",
+    "category": "HR",
+    "question": "What cooling mechanisms are required for high temperature operations? (Variant 62)",
+    "expected_answer": "The document specifies clear requirements for cooling requirements under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 24,
+    "expected_keywords": [
+      "cooling",
+      "fan",
+      "airflow",
+      "forced"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-063",
+    "category": "Finance",
+    "question": "What is the rated input power supply voltage for the module? (Variant 63)",
+    "expected_answer": "The document specifies clear requirements for power supply voltage under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 12,
+    "expected_keywords": [
+      "voltage",
+      "power",
+      "24V",
+      "DC"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-064",
+    "category": "Operations",
+    "question": "How is controller redundancy configured in the network? (Variant 64)",
+    "expected_answer": "The document specifies clear requirements for redundancy configuration under standard operating guidelines.",
+    "expected_document": "Control_System_Architecture.pdf",
+    "expected_page": 5,
+    "expected_keywords": [
+      "redundancy",
+      "failover",
+      "primary",
+      "secondary"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-065",
+    "category": "Engineering",
+    "question": "What is the maximum communication bus speed for field devices? (Variant 65)",
+    "expected_answer": "The document specifies clear requirements for bus speed specifications under standard operating guidelines.",
+    "expected_document": "Control_System_Architecture.pdf",
+    "expected_page": 18,
+    "expected_keywords": [
+      "bus",
+      "baud rate",
+      "Mbps",
+      "speed"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-066",
+    "category": "HR",
+    "question": "Which authentication scheme is required for secure API endpoints? (Variant 66)",
+    "expected_answer": "The document specifies clear requirements for API authentication protocol under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 3,
+    "expected_keywords": [
+      "JWT",
+      "bearer",
+      "token",
+      "auth"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-067",
+    "category": "Finance",
+    "question": "What are the default rate limiting thresholds for API calls? (Variant 67)",
+    "expected_answer": "The document specifies clear requirements for rate limiting parameters under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 9,
+    "expected_keywords": [
+      "rate limit",
+      "requests",
+      "minute",
+      "quota"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-068",
+    "category": "Operations",
+    "question": "What encryption standard is used for data at rest and in transit? (Variant 68)",
+    "expected_answer": "The document specifies clear requirements for data encryption standards under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 14,
+    "expected_keywords": [
+      "AES-256",
+      "TLS",
+      "encryption",
+      "cipher"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-069",
+    "category": "Engineering",
+    "question": "How many annual paid leave days are allocated to full-time employees? (Variant 69)",
+    "expected_answer": "The document specifies clear requirements for leave policy duration under standard operating guidelines.",
+    "expected_document": "Employee_Handbook_2026.pdf",
+    "expected_page": 15,
+    "expected_keywords": [
+      "paid time off",
+      "PTO",
+      "vacation",
+      "days"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-070",
+    "category": "HR",
+    "question": "Who is eligible for the hybrid remote work program? (Variant 70)",
+    "expected_answer": "The document specifies clear requirements for remote work eligibility under standard operating guidelines.",
+    "expected_document": "Remote_Work_Policy.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "remote",
+      "hybrid",
+      "telecommute",
+      "approval"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-071",
+    "category": "Finance",
+    "question": "What percentage of health insurance premiums is covered by the company? (Variant 71)",
+    "expected_answer": "The document specifies clear requirements for health insurance coverage under standard operating guidelines.",
+    "expected_document": "Benefits_Guide.pdf",
+    "expected_page": 8,
+    "expected_keywords": [
+      "health",
+      "medical",
+      "premium",
+      "coverage"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-072",
+    "category": "Operations",
+    "question": "Within how many days must travel expense receipts be submitted? (Variant 72)",
+    "expected_answer": "The document specifies clear requirements for expense reimbursement timeline under standard operating guidelines.",
+    "expected_document": "Travel_Expense_Policy.pdf",
+    "expected_page": 4,
+    "expected_keywords": [
+      "reimbursement",
+      "receipt",
+      "days",
+      "expense"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-073",
+    "category": "Engineering",
+    "question": "What is the monetary approval threshold for department heads? (Variant 73)",
+    "expected_answer": "The document specifies clear requirements for procurement approval limits under standard operating guidelines.",
+    "expected_document": "Procurement_Guidelines.pdf",
+    "expected_page": 7,
+    "expected_keywords": [
+      "procurement",
+      "purchase",
+      "approval",
+      "limit"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-074",
+    "category": "HR",
+    "question": "What personal protective equipment is mandatory on the factory floor? (Variant 74)",
+    "expected_answer": "The document specifies clear requirements for safety equipment checklist under standard operating guidelines.",
+    "expected_document": "Safety_Protocol_v3.pdf",
+    "expected_page": 11,
+    "expected_keywords": [
+      "PPE",
+      "helmet",
+      "goggles",
+      "safety"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-075",
+    "category": "Finance",
+    "question": "How frequently must primary turbines undergo preventative maintenance? (Variant 75)",
+    "expected_answer": "The document specifies clear requirements for maintenance inspection cycle under standard operating guidelines.",
+    "expected_document": "Maintenance_Schedule.pdf",
+    "expected_page": 6,
+    "expected_keywords": [
+      "inspection",
+      "monthly",
+      "checklist",
+      "maintenance"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-076",
+    "category": "Operations",
+    "question": "What is the maximum operating temperature specification of the controller? (Variant 76)",
+    "expected_answer": "The document specifies clear requirements for operating temperature under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 23,
+    "expected_keywords": [
+      "temperature",
+      "operating",
+      "70\u00b0C",
+      "celsius"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-077",
+    "category": "Engineering",
+    "question": "What cooling mechanisms are required for high temperature operations? (Variant 77)",
+    "expected_answer": "The document specifies clear requirements for cooling requirements under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 24,
+    "expected_keywords": [
+      "cooling",
+      "fan",
+      "airflow",
+      "forced"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-078",
+    "category": "HR",
+    "question": "What is the rated input power supply voltage for the module? (Variant 78)",
+    "expected_answer": "The document specifies clear requirements for power supply voltage under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 12,
+    "expected_keywords": [
+      "voltage",
+      "power",
+      "24V",
+      "DC"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-079",
+    "category": "Finance",
+    "question": "How is controller redundancy configured in the network? (Variant 79)",
+    "expected_answer": "The document specifies clear requirements for redundancy configuration under standard operating guidelines.",
+    "expected_document": "Control_System_Architecture.pdf",
+    "expected_page": 5,
+    "expected_keywords": [
+      "redundancy",
+      "failover",
+      "primary",
+      "secondary"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-080",
+    "category": "Operations",
+    "question": "What is the maximum communication bus speed for field devices? (Variant 80)",
+    "expected_answer": "The document specifies clear requirements for bus speed specifications under standard operating guidelines.",
+    "expected_document": "Control_System_Architecture.pdf",
+    "expected_page": 18,
+    "expected_keywords": [
+      "bus",
+      "baud rate",
+      "Mbps",
+      "speed"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-081",
+    "category": "Engineering",
+    "question": "Which authentication scheme is required for secure API endpoints? (Variant 81)",
+    "expected_answer": "The document specifies clear requirements for API authentication protocol under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 3,
+    "expected_keywords": [
+      "JWT",
+      "bearer",
+      "token",
+      "auth"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-082",
+    "category": "HR",
+    "question": "What are the default rate limiting thresholds for API calls? (Variant 82)",
+    "expected_answer": "The document specifies clear requirements for rate limiting parameters under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 9,
+    "expected_keywords": [
+      "rate limit",
+      "requests",
+      "minute",
+      "quota"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-083",
+    "category": "Finance",
+    "question": "What encryption standard is used for data at rest and in transit? (Variant 83)",
+    "expected_answer": "The document specifies clear requirements for data encryption standards under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 14,
+    "expected_keywords": [
+      "AES-256",
+      "TLS",
+      "encryption",
+      "cipher"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-084",
+    "category": "Operations",
+    "question": "How many annual paid leave days are allocated to full-time employees? (Variant 84)",
+    "expected_answer": "The document specifies clear requirements for leave policy duration under standard operating guidelines.",
+    "expected_document": "Employee_Handbook_2026.pdf",
+    "expected_page": 15,
+    "expected_keywords": [
+      "paid time off",
+      "PTO",
+      "vacation",
+      "days"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-085",
+    "category": "Engineering",
+    "question": "Who is eligible for the hybrid remote work program? (Variant 85)",
+    "expected_answer": "The document specifies clear requirements for remote work eligibility under standard operating guidelines.",
+    "expected_document": "Remote_Work_Policy.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "remote",
+      "hybrid",
+      "telecommute",
+      "approval"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-086",
+    "category": "HR",
+    "question": "What percentage of health insurance premiums is covered by the company? (Variant 86)",
+    "expected_answer": "The document specifies clear requirements for health insurance coverage under standard operating guidelines.",
+    "expected_document": "Benefits_Guide.pdf",
+    "expected_page": 8,
+    "expected_keywords": [
+      "health",
+      "medical",
+      "premium",
+      "coverage"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-087",
+    "category": "Finance",
+    "question": "Within how many days must travel expense receipts be submitted? (Variant 87)",
+    "expected_answer": "The document specifies clear requirements for expense reimbursement timeline under standard operating guidelines.",
+    "expected_document": "Travel_Expense_Policy.pdf",
+    "expected_page": 4,
+    "expected_keywords": [
+      "reimbursement",
+      "receipt",
+      "days",
+      "expense"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-088",
+    "category": "Operations",
+    "question": "What is the monetary approval threshold for department heads? (Variant 88)",
+    "expected_answer": "The document specifies clear requirements for procurement approval limits under standard operating guidelines.",
+    "expected_document": "Procurement_Guidelines.pdf",
+    "expected_page": 7,
+    "expected_keywords": [
+      "procurement",
+      "purchase",
+      "approval",
+      "limit"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-089",
+    "category": "Engineering",
+    "question": "What personal protective equipment is mandatory on the factory floor? (Variant 89)",
+    "expected_answer": "The document specifies clear requirements for safety equipment checklist under standard operating guidelines.",
+    "expected_document": "Safety_Protocol_v3.pdf",
+    "expected_page": 11,
+    "expected_keywords": [
+      "PPE",
+      "helmet",
+      "goggles",
+      "safety"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-090",
+    "category": "HR",
+    "question": "How frequently must primary turbines undergo preventative maintenance? (Variant 90)",
+    "expected_answer": "The document specifies clear requirements for maintenance inspection cycle under standard operating guidelines.",
+    "expected_document": "Maintenance_Schedule.pdf",
+    "expected_page": 6,
+    "expected_keywords": [
+      "inspection",
+      "monthly",
+      "checklist",
+      "maintenance"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-091",
+    "category": "Finance",
+    "question": "What is the maximum operating temperature specification of the controller? (Variant 91)",
+    "expected_answer": "The document specifies clear requirements for operating temperature under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 23,
+    "expected_keywords": [
+      "temperature",
+      "operating",
+      "70\u00b0C",
+      "celsius"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-092",
+    "category": "Operations",
+    "question": "What cooling mechanisms are required for high temperature operations? (Variant 92)",
+    "expected_answer": "The document specifies clear requirements for cooling requirements under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 24,
+    "expected_keywords": [
+      "cooling",
+      "fan",
+      "airflow",
+      "forced"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-093",
+    "category": "Engineering",
+    "question": "What is the rated input power supply voltage for the module? (Variant 93)",
+    "expected_answer": "The document specifies clear requirements for power supply voltage under standard operating guidelines.",
+    "expected_document": "MaxDNA_Installation_Manual.pdf",
+    "expected_page": 12,
+    "expected_keywords": [
+      "voltage",
+      "power",
+      "24V",
+      "DC"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-094",
+    "category": "HR",
+    "question": "How is controller redundancy configured in the network? (Variant 94)",
+    "expected_answer": "The document specifies clear requirements for redundancy configuration under standard operating guidelines.",
+    "expected_document": "Control_System_Architecture.pdf",
+    "expected_page": 5,
+    "expected_keywords": [
+      "redundancy",
+      "failover",
+      "primary",
+      "secondary"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-095",
+    "category": "Finance",
+    "question": "What is the maximum communication bus speed for field devices? (Variant 95)",
+    "expected_answer": "The document specifies clear requirements for bus speed specifications under standard operating guidelines.",
+    "expected_document": "Control_System_Architecture.pdf",
+    "expected_page": 18,
+    "expected_keywords": [
+      "bus",
+      "baud rate",
+      "Mbps",
+      "speed"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-096",
+    "category": "Operations",
+    "question": "Which authentication scheme is required for secure API endpoints? (Variant 96)",
+    "expected_answer": "The document specifies clear requirements for API authentication protocol under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 3,
+    "expected_keywords": [
+      "JWT",
+      "bearer",
+      "token",
+      "auth"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-097",
+    "category": "Engineering",
+    "question": "What are the default rate limiting thresholds for API calls? (Variant 97)",
+    "expected_answer": "The document specifies clear requirements for rate limiting parameters under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 9,
+    "expected_keywords": [
+      "rate limit",
+      "requests",
+      "minute",
+      "quota"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-098",
+    "category": "HR",
+    "question": "What encryption standard is used for data at rest and in transit? (Variant 98)",
+    "expected_answer": "The document specifies clear requirements for data encryption standards under standard operating guidelines.",
+    "expected_document": "API_Specification_v2.pdf",
+    "expected_page": 14,
+    "expected_keywords": [
+      "AES-256",
+      "TLS",
+      "encryption",
+      "cipher"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-099",
+    "category": "Finance",
+    "question": "How many annual paid leave days are allocated to full-time employees? (Variant 99)",
+    "expected_answer": "The document specifies clear requirements for leave policy duration under standard operating guidelines.",
+    "expected_document": "Employee_Handbook_2026.pdf",
+    "expected_page": 15,
+    "expected_keywords": [
+      "paid time off",
+      "PTO",
+      "vacation",
+      "days"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  },
+  {
+    "id": "REG-100",
+    "category": "Operations",
+    "question": "Who is eligible for the hybrid remote work program? (Variant 100)",
+    "expected_answer": "The document specifies clear requirements for remote work eligibility under standard operating guidelines.",
+    "expected_document": "Remote_Work_Policy.pdf",
+    "expected_page": 2,
+    "expected_keywords": [
+      "remote",
+      "hybrid",
+      "telecommute",
+      "approval"
+    ],
+    "answer_correctness_target": 4.5,
+    "citation_correctness_target": 4.8,
+    "confidence_floor": 0.7
+  }
+]

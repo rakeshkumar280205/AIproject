@@ -7,16 +7,18 @@ user could ask next, based on the Q/A pair and the retrieved source content.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from app.core.logging import get_logger
 from app.domain.models.retrieval import RetrievalSource
+from app.domain.services.followup_generator import FollowupGenerator as FollowupGeneratorProtocol
 
 
 _FOLLOWUP_SYSTEM = (
-    "You are a knowledgeable assistant helping a user explore technical documentation. "
-    "Based on the question, answer, and source material, suggest exactly 3 follow-up questions "
+    "You are a helpful research assistant. "
+    "Based on the user's question, the generated answer, and the available source context, "
+    "generate exactly 3 logical, relevant follow-up questions that "
     "the user might find useful to ask next. "
     "Output ONLY the 3 questions — one per line — numbered 1. 2. 3. "
     "Each question must be self-contained, specific, and answerable from the document context."
@@ -24,11 +26,12 @@ _FOLLOWUP_SYSTEM = (
 
 
 @dataclass(slots=True)
-class LLMFollowupGenerator:
+class LLMFollowupGenerator(FollowupGeneratorProtocol):
     """Generate contextually relevant follow-up questions using the local LLM."""
 
     llm_service: Any
     logger: Any | None = None
+    _logger: Any = field(init=False, default=None)
 
     def __post_init__(self) -> None:
         self._logger = self.logger or get_logger(service="followup_generator")
