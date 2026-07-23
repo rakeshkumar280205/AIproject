@@ -148,10 +148,10 @@ if not exist "%PROJECT_ROOT%.env" (
     echo [INFO] .env file was not found in project root. Creating from template...
     if exist "%BACKEND_DIR%\.env.example" (
         copy "%BACKEND_DIR%\.env.example" "%PROJECT_ROOT%.env" >nul
-        powershell -Command "(Get-Content '%PROJECT_ROOT%.env') -replace 'OLLAMA_LLM_MODEL=qwen3', 'OLLAMA_LLM_MODEL=qwen3:8b' -replace 'OLLAMA_EMBEDDING_MODEL=bge-m3', 'OLLAMA_EMBEDDING_MODEL=bge-m3:latest' | Set-Content '%PROJECT_ROOT%.env'"
+        powershell -Command "(Get-Content '%PROJECT_ROOT%.env') -replace 'OLLAMA_LLM_MODEL=qwen3', 'OLLAMA_LLM_MODEL=%OLLAMA_MODEL_QWEN%' -replace 'OLLAMA_EMBEDDING_MODEL=bge-m3', 'OLLAMA_EMBEDDING_MODEL=%OLLAMA_MODEL_EMBED%' | Set-Content '%PROJECT_ROOT%.env'"
         echo [OK] .env file created and configured.
     ) else (
-        echo [WARN] .env.example was not found in backend\. env file could not be created automatically.
+        echo [WARN] .env.example was not found in backend\. .env file could not be created automatically.
     )
 ) else (
     echo [OK] .env configuration file already exists.
